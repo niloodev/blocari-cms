@@ -64,9 +64,9 @@ vi.mock('@/modules/editor/components/atoms', () => ({
 
 // Mapeia cada FieldText (Nome / Texto Alternativo / Título) para um testid único.
 const labelToKey: Record<string, string> = {
-    Nome: 'name',
+    'Nome': 'name',
     'Texto Alternativo': 'alt',
-    Título: 'title',
+    'Título': 'title',
 }
 
 vi.mock('@/modules/editor/fields', () => ({
@@ -112,7 +112,9 @@ vi.mock('@/modules/editor/fields', () => ({
                 type="file"
                 multiple
                 accept={allowedExtensions}
-                onChange={e => onValueChange?.(Array.from(e.target.files || []))}
+                onChange={e =>
+                    onValueChange?.(Array.from(e.target.files || []))
+                }
                 data-testid="files-input"
             />
             <span data-testid="files-count">{files?.length || 0}</span>

@@ -25,8 +25,7 @@ const getImages: IImageModels['getImages'] = async () => {
 const createImage: IImageModels['createImage'] = async newImage => {
     await connectDB()
     try {
-        const mimeType =
-            extractMimeTypeFromBase64(newImage.src) || 'image/jpeg'
+        const mimeType = extractMimeTypeFromBase64(newImage.src) || 'image/jpeg'
         const data = removeDataUrlPrefix(newImage.src)
 
         const createdImage = await imagesModel.create({

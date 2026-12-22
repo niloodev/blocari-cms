@@ -19,6 +19,8 @@ import { pageErrors } from './pages.errors'
 import { IPage, IPageResponse } from '@/core/models/pages'
 import { Data } from '@measured/puck'
 
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+
 vi.mock('@/core/models/pages', () => ({
     getPages: vi.fn(),
     createPage: vi.fn(),

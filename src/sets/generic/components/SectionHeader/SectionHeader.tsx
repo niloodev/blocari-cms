@@ -33,12 +33,8 @@ export function SectionHeader({
                     {eyebrow}
                 </motion.span>
             )}
-            {title && (
-                <motion.h2 variants={item}>{title}</motion.h2>
-            )}
-            {subtitle && (
-                <motion.p variants={item}>{subtitle}</motion.p>
-            )}
+            {title && <motion.h2 variants={item}>{title}</motion.h2>}
+            {subtitle && <motion.p variants={item}>{subtitle}</motion.p>}
         </StyledSectionHeader>
     )
 }

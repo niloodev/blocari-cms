@@ -24,7 +24,14 @@ const icons = {
     external: <ExternalLink data-icon="external" />,
 }
 
-export function Button({ text, href, variant, size, icon, newTab }: ButtonProps) {
+export function Button({
+    text,
+    href,
+    variant,
+    size,
+    icon,
+    newTab,
+}: ButtonProps) {
     return (
         <StyledButton
             href={href || '#'}

@@ -17,8 +17,9 @@
 /.next/
 /out/
 
-# claude
-.claude
+# agent harness: shared settings are committed, personal ones are not
+.claude/settings.local.json
+.local/
 
 # production
 /build
@@ -48,4 +49,7 @@ next-env.d.ts
 
 # mongodb
 data/db
-/db
+# only the seed is versioned: real backups never go to git
+/db/*
+!/db/.gitkeep
+!/db/seed.gz

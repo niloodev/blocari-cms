@@ -5,5 +5,4 @@ module.exports = {
     endOfLine: 'auto',
     tabWidth: 4,
     quoteProps: 'consistent',
-    insert_final_newline: false,
 }

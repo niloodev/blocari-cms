@@ -55,9 +55,7 @@ describe('Standalone: Images', () => {
 
     describe('createImage', () => {
         it('should store the base64 binary in Mongo and return served src', async () => {
-            vi.mocked(imagesModel.create).mockResolvedValue(
-                makeDoc() as never,
-            )
+            vi.mocked(imagesModel.create).mockResolvedValue(makeDoc() as never)
 
             const result = await imageModels.createImage({
                 name: 'Test Image',

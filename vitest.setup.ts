@@ -26,6 +26,10 @@ beforeAll(() => {
     vi.clearAllMocks()
 })
 
-afterAll(() => {
+afterAll(async () => {
     vi.clearAllMocks()
+    // O HeroUI carrega as animações sob demanda: espera o import terminar para
+    // ele não atualizar estado depois que o jsdom já foi desmontado.
+    await import('@heroui/dom-animation')
+    await new Promise(resolve => setTimeout(resolve))
 })

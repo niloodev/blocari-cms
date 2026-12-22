@@ -8,10 +8,14 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "lint": "next lint",
+        "lint": "eslint src --max-warnings 0",
+        "format": "prettier --write src",
+        "format:check": "prettier --check src",
         "test": "vitest",
+        "test:run": "vitest run",
+        "check": "bash scripts/check.sh",
         "prepare": "husky",
-        "typecheck": "tsc --project tsconfig.json --noEmit",
+        "typecheck": "tsc --project tsconfig.json --noEmit --incremental false",
         "postinstall": "patch-package"
     },
     "dependencies": {

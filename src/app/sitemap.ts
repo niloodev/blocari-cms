@@ -16,12 +16,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         return []
     }
 
-    return pages
-        // Rotas dinâmicas (com segmentos como /<ID>) dependem de um adapter
-        // concreto para serem expandidas; sem adapters registrados, ficam fora.
-        .filter(page => !page.slug.includes('<'))
-        .map(page => ({
-            url: `${baseUrl}${page.slug}`,
-            lastModified: new Date(),
-        }))
+    return (
+        pages
+            // Rotas dinâmicas (com segmentos como /<ID>) dependem de um adapter
+            // concreto para serem expandidas; sem adapters registrados, ficam fora.
+            .filter(page => !page.slug.includes('<'))
+            .map(page => ({
+                url: `${baseUrl}${page.slug}`,
+                lastModified: new Date(),
+            }))
+    )
 }

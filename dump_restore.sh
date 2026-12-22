@@ -14,8 +14,11 @@ else
     exit 1
 fi
 
-if [ ! -f ./db/dump.gz ]; then
-    echo "❌ Arquivo de backup não encontrado em ./db/dump.gz"
+# Uso: ./dump_restore.sh [arquivo]  (padrão: ./db/dump.gz; conteúdo inicial: ./db/seed.gz)
+DUMP_FILE="${1:-./db/dump.gz}"
+
+if [ ! -f "${DUMP_FILE}" ]; then
+    echo "❌ Arquivo de backup não encontrado em ${DUMP_FILE}"
     exit 1
 fi
 
@@ -25,6 +28,6 @@ docker compose exec -T db mongorestore \
     --archive --gzip \
     --username ${MONGO_INITDB_ROOT_USERNAME} \
     --password ${MONGO_INITDB_ROOT_PASSWORD} \
-    --authenticationDatabase admin < ./db/dump.gz
+    --authenticationDatabase admin < "${DUMP_FILE}"
 
 echo "✅ Backup restaurado com sucesso!"

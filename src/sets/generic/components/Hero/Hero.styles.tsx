@@ -11,13 +11,12 @@ export const StyledHero = styled.section`
     align-items: center;
     text-align: center;
 
-    background:
-        radial-gradient(
-            120% 90% at 50% -10%,
-            #fef2f2 0%,
-            #ffffff 55%,
-            #ffffff 100%
-        );
+    background: radial-gradient(
+        120% 90% at 50% -10%,
+        #fef2f2 0%,
+        #ffffff 55%,
+        #ffffff 100%
+    );
 `
 
 /* Glow suave atrás do conteúdo */
