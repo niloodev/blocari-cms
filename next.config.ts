@@ -1,31 +1,54 @@
 import type { NextConfig } from 'next'
 
+/**
+ * Hosts externos que o otimizador do next/image pode buscar, separados por
+ * vírgula em IMAGE_HOSTS. Vazio por padrão: ele busca o que lhe pedirem, então
+ * um host aberto viraria um proxy para a rede interna.
+ */
+const imageHosts = (process.env.IMAGE_HOSTS ?? '')
+    .split(',')
+    .map(host => host.trim())
+    .filter(Boolean)
+
+if (imageHosts.some(host => host.startsWith('*')))
+    throw new Error('IMAGE_HOSTS aceita apenas hosts exatos, sem curinga')
+
+const securityHeaders = [
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+    {
+        key: 'Content-Security-Policy',
+        value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
+    },
+    {
+        key: 'Permissions-Policy',
+        value: 'camera=(), microphone=(), geolocation=()',
+    },
+]
+
 const nextConfig: NextConfig = {
-    output: process.env.TYPE === 'standalone' ? undefined : 'standalone',
+    output: 'standalone',
+    poweredByHeader: false,
     compiler: {
         styledComponents: true,
     },
     images: {
-        // Editores podem inserir imagens de qualquer origem (ex: placehold.co),
-        // então liberamos hosts http/https para o otimizador do next/image.
-        // Para um ambiente mais restrito, troque por hostnames específicos.
-        remotePatterns: [
-            { protocol: 'https', hostname: '**' },
-            { protocol: 'http', hostname: '**' },
-        ],
-        // Permite que o otimizador sirva SVGs (ex: placehold.co retorna image/svg+xml).
-        // O CSP abaixo evita execução de scripts embutidos no SVG.
-        dangerouslyAllowSVG: true,
-        contentDispositionType: 'attachment',
-        contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+        remotePatterns: imageHosts.map(hostname => ({
+            protocol: 'https',
+            hostname,
+        })),
     },
     experimental: {
         serverActions: {
-            // Imagens são salvas no Mongo via Server Actions, então o payload
-            // pode ultrapassar o limite padrão de 1 MB.
-            bodySizeLimit: '20mb',
+            // Uma imagem de 10 MB vira cerca de 13,4 MB em base64.
+            bodySizeLimit: '14mb',
         },
     },
+    headers: async () => [
+        // A rota de imagens define a própria política, mais restrita.
+        { source: '/((?!api/images/).*)', headers: securityHeaders },
+    ],
 }
 
 export default nextConfig

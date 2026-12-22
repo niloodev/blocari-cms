@@ -139,6 +139,9 @@ export function FieldCollectionImages({
                                                     className="w-full h-full object-cover"
                                                     width={100}
                                                     height={100}
+                                                    unoptimized={
+                                                        !image.startsWith('/')
+                                                    }
                                                 />
                                                 {(value as string).split(',')
                                                     .length > 8 &&

@@ -1,33 +1,49 @@
 services:
     db:
-        image: mongo:latest
+        image: mongo:8.2
+        restart: unless-stopped
         environment:
-            - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
-            - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+            MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?defina MONGO_INITDB_ROOT_USERNAME no .env}
+            MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?defina MONGO_INITDB_ROOT_PASSWORD no .env}
         ports:
-            - '${MONGO_PORT}:${MONGO_PORT}'
+            # Só a própria máquina acessa o banco.
+            - '127.0.0.1:${MONGO_PORT:-27017}:27017'
         profiles:
             - standalone
+        healthcheck:
+            test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+            interval: 5s
+            timeout: 5s
+            retries: 12
         volumes:
             - ./data/db:/data/db
     web:
         build:
             context: .
-            dockerfile: ./Dockerfile.${TYPE}
+            args:
+                NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+                IMAGE_HOSTS: ${IMAGE_HOSTS:-}
+        restart: unless-stopped
         ports:
-            - '${NEXT_PORT}:${NEXT_PORT}'
+            - '${NEXT_PORT:-3000}:3000'
         depends_on:
-            - db
+            db:
+                condition: service_healthy
+                # No perfil api o serviço db não existe.
+                required: false
         environment:
-            - PORT=${NEXT_PORT}
-            - HOSTNAME=0.0.0.0
-            - TYPE=${TYPE}
-            - ENV=${ENV}
-            - MONGO_HOST=db
-            - MONGO_PORT=27017
-            - MONGO_DB=${MONGO_DB}
-            - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
-            - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+            PORT: 3000
+            HOSTNAME: 0.0.0.0
+            TYPE: ${TYPE:-standalone}
+            ENV: ${ENV:-production}
+            MONGO_HOST: db
+            MONGO_PORT: 27017
+            MONGO_DB: ${MONGO_DB:-cms}
+            MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+            MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+            ADMIN_USER: ${ADMIN_USER:-}
+            ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+            AUTH_SECRET: ${AUTH_SECRET:-}
         profiles:
             - standalone
             - api

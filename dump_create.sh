@@ -8,7 +8,9 @@ fi
 
 # Carrega as variáveis de ambiente do arquivo .env
 if [ -f .env ]; then
-    export $(cat .env | grep -v '#' | awk '/=/ {print $1}')
+    set -a
+    . ./.env
+    set +a
 else
     echo "❌ Arquivo .env não encontrado!"
     exit 1
@@ -16,11 +18,16 @@ fi
 
 echo "📦 Criando backup do MongoDB..."
 
-docker compose exec -T db mongodump \
-    --archive --gzip \
-    --db ${MONGO_DB} \
-    --username ${MONGO_INITDB_ROOT_USERNAME} \
-    --password ${MONGO_INITDB_ROOT_PASSWORD} \
-    --authenticationDatabase admin > ./db/dump.gz
+# Grava em um temporário: um erro no meio não pode destruir o backup anterior.
+TMP_FILE="$(mktemp ./db/dump.XXXXXX)"
+trap 'rm -f "${TMP_FILE}"' EXIT
 
+if ! docker compose exec -T db sh -c 'mongodump --archive --gzip --db "$1" \
+    --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+    --authenticationDatabase admin' sh "${MONGO_DB}" > "${TMP_FILE}"; then
+    echo "❌ Falha ao criar o backup. O arquivo anterior foi mantido."
+    exit 1
+fi
+
+mv "${TMP_FILE}" ./db/dump.gz
 echo "✅ Backup criado com sucesso em ./db/dump.gz"

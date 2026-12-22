@@ -51,7 +51,7 @@ export function PagesMenu() {
                                 image={{
                                     src:
                                         page.opengraphImage ||
-                                        `https://placehold.co/600x400/313131/7a7a7a?text=${page.title.replace(/\s+/g, '+')}&font=poppins`,
+                                        '/page_placeholder.png',
                                     width: 150,
                                     height: 150,
                                 }}

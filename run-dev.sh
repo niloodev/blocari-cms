@@ -2,7 +2,9 @@
 
 # Carrega as variáveis de ambiente do arquivo .env
 if [ -f .env ]; then
-    export $(cat .env | grep -v '#' | awk '/=/ {print $1}')
+    set -a
+    . ./.env
+    set +a
 else
     echo "Arquivo .env não encontrado!"
     exit 1

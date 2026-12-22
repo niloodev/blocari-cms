@@ -8,7 +8,9 @@ fi
 
 # Carrega as variáveis de ambiente do arquivo .env
 if [ -f .env ]; then
-    export $(cat .env | grep -v '#' | awk '/=/ {print $1}')
+    set -a
+    . ./.env
+    set +a
 else
     echo "❌ Arquivo .env não encontrado!"
     exit 1
@@ -24,10 +26,11 @@ fi
 
 echo "📦 Restaurando backup do MongoDB..."
 
-docker compose exec -T db mongorestore \
-    --archive --gzip \
-    --username ${MONGO_INITDB_ROOT_USERNAME} \
-    --password ${MONGO_INITDB_ROOT_PASSWORD} \
-    --authenticationDatabase admin < "${DUMP_FILE}"
+if ! docker compose exec -T db sh -c 'mongorestore --archive --gzip \
+    --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+    --authenticationDatabase admin' < "${DUMP_FILE}"; then
+    echo "❌ Falha ao restaurar o backup."
+    exit 1
+fi
 
 echo "✅ Backup restaurado com sucesso!"
