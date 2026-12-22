@@ -26,7 +26,7 @@ export const imagesSchema = new Schema(
             type: String,
         },
     },
-    { minimize: false },
+    { minimize: false, timestamps: true },
 )
 
 export const imagesModel =

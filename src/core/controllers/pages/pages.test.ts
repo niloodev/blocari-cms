@@ -224,6 +224,7 @@ describe('Controllers: Pages', () => {
         })
 
         it('should update page successfully', async () => {
+            vi.mocked(getPageByIdModel).mockResolvedValue(mockPageResponse)
             vi.mocked(updatePageModel).mockResolvedValue(mockPageResponse)
 
             const result = await updatePage(mockPageResponse)
@@ -237,6 +238,7 @@ describe('Controllers: Pages', () => {
         })
 
         it('should return error when slug already exists', async () => {
+            vi.mocked(getPageByIdModel).mockResolvedValue(mockPageResponse)
             vi.mocked(updatePageModel).mockRejectedValue(
                 new Error(pageErrors.slugAlreadyExists),
             )
@@ -250,6 +252,7 @@ describe('Controllers: Pages', () => {
         })
 
         it('should return error when page is not updated', async () => {
+            vi.mocked(getPageByIdModel).mockResolvedValue(mockPageResponse)
             vi.mocked(updatePageModel).mockRejectedValue(new Error('Error'))
 
             try {
@@ -281,6 +284,50 @@ describe('Controllers: Pages', () => {
                 expect(result.payload).toEqual(mockPageResponse)
             }
             expect(deletePageModel).toHaveBeenCalledWith('1')
+        })
+    })
+    describe('entrada não confiável', () => {
+        const notFound = { status: 'error', error: pageErrors.pageNotFound }
+        const operator = { $ne: null } as unknown as string
+
+        it('should refuse operators where text is expected', async () => {
+            expect(await getPageById(operator)).toEqual(notFound)
+            expect(await getPageBySlug(operator)).toEqual(notFound)
+            expect(await deletePage(operator)).toEqual(notFound)
+            expect(await getPages(undefined, operator)).toEqual({
+                status: 'error',
+                error: pageErrors.searchNotValid,
+            })
+            expect(
+                await updatePage({ ...mockPageResponse, _id: operator }),
+            ).toEqual({ status: 'error', error: pageErrors.pageNotValid })
+
+            for (const model of [
+                getPagesModel,
+                getPageByIdModel,
+                getPageBySlugModel,
+                updatePageModel,
+                deletePageModel,
+            ])
+                expect(model).not.toHaveBeenCalled()
+        })
+
+        it('should not pass unknown fields to the model', async () => {
+            vi.mocked(createPageModel).mockResolvedValue(mockPageResponse)
+            await createPage({ ...mockPageInput, extra: 1 } as IPage)
+            expect(createPageModel).toHaveBeenCalledWith(mockPageInput)
+        })
+
+        it('should return not found when there is no page', async () => {
+            vi.mocked(getPageByIdModel).mockResolvedValue(null)
+            vi.mocked(getPageBySlugModel).mockResolvedValue(null)
+            vi.mocked(deletePageModel).mockResolvedValue(null)
+
+            expect(await getPageById('1')).toEqual(notFound)
+            expect(await getPageBySlug('/nada')).toEqual(notFound)
+            expect(await deletePage('1')).toEqual(notFound)
+            expect(await updatePage(mockPageResponse)).toEqual(notFound)
+            expect(updatePageModel).not.toHaveBeenCalled()
         })
     })
 })

@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             .filter(page => !page.slug.includes('<'))
             .map(page => ({
                 url: `${baseUrl}${page.slug}`,
-                lastModified: new Date(),
+                lastModified: page.updatedAt,
             }))
     )
 }

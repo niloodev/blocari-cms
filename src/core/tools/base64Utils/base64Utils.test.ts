@@ -3,6 +3,8 @@ import {
     extractMimeTypeFromBase64,
     removeDataUrlPrefix,
     isValidImageBase64,
+    detectImageType,
+    getBase64Size,
 } from './base64Utils'
 
 describe('Base64 Utils', () => {
@@ -82,4 +84,29 @@ describe('Base64 Utils', () => {
             expect(result).toBe(false)
         })
     })
+})
+
+describe('detectImageType', () => {
+    const encode = (bytes: string, type = 'image/png') =>
+        `data:${type};base64,${btoa(bytes.padEnd(24, '\0'))}`
+
+    it.each([
+        ['\xff\xd8\xff\xe0', 'image/jpeg'],
+        ['\x89PNG\r\n\x1a\n', 'image/png'],
+        ['GIF89a', 'image/gif'],
+        ['RIFF\0\0\0\0WEBP', 'image/webp'],
+        ['\0\0\0\x20ftypavif', 'image/avif'],
+    ])('should recognize the bytes %j', (bytes, type) =>
+        expect(detectImageType(encode(bytes))).toBe(type),
+    )
+
+    it.each([
+        encode('<svg>'),
+        encode('\x89PNG\r\n\x1a\n', 'text/html'),
+        'data:image/png;base64,***',
+        '',
+    ])('should refuse %s', src => expect(detectImageType(src)).toBeNull())
+
+    it('should calculate the original size', () =>
+        expect(getBase64Size('data:image/png;base64,QUJD')).toBe(3))
 })

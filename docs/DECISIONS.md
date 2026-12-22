@@ -16,3 +16,5 @@ Every product or architecture decision, with its date and reason. To change one,
 | 10 | 2026-12-22 | Uploads limited to 10 MB of raster images; SVG refused | MongoDB caps a document at 16 MB; SVG can carry scripts |
 | 11 | 2026-12-22 | External image hosts are an allowlist, HTTPS only | the image optimizer fetches whatever it is given |
 | 12 | 2026-12-22 | Only `db/seed.gz` is versioned | a real backup must never reach a public repository |
+| 13 | 2026-12-22 | Image addresses stay fixed; the cache is one minute plus `ETag` | pages store the address, so a version inside it would freeze the old image |
+| 14 | 2026-12-22 | Fonts live in the repository | the build no longer depends on Google Fonts, which had changed its response and broke it |

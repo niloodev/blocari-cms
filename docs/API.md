@@ -7,7 +7,7 @@ Keep in sync with the code, in the same commit.
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/[[...slug]]` | public | published page (ISR) |
-| GET | `/api/images/[id]` | public | image bytes |
+| GET | `/api/images/[id]` | public | image bytes, with `ETag` |
 | GET | `/sitemap.xml`, `/robots.txt` | public | SEO |
 | GET | `/admin/login` | public | login form |
 | GET | `/admin`, `/admin/editor?id=` | admin | editor; redirects to the login |
@@ -25,7 +25,7 @@ Each one is a public POST endpoint, reachable without the UI.
 | `login` | public, rate limited | start a session |
 | `logout` | public | end the session |
 
-Without a session, admin actions return `authErrors.unauthorized`.
+Without a session, admin actions return `authErrors.unauthorized`. Reads of something that does not exist return an error, never an empty payload. `getPages` returns summaries without `content`.
 
 ## Envelope
 

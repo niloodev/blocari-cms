@@ -1,134 +1,123 @@
 import { connectDB } from '@/core/services/mongodb'
-import { IPageModels } from '../pages.types'
+import { IPageDocument, IPageModels, IPageResponse } from '../pages.types'
 import { pagesModel } from './standalone.schemas'
-import { mongo } from 'mongoose'
+import { isValidObjectId, mongo, Types } from 'mongoose'
 import { pageErrors } from '@/core/controllers/pages/pages.errors'
 
-const getPages: IPageModels['getPages'] = async (
-    isDynamic?: boolean,
-    title?: string,
-) => {
+type StoredPage = IPageDocument & { _id: Types.ObjectId }
+
+const toResponse = (page: StoredPage): IPageResponse => ({
+    _id: page._id.toString(),
+    title: page.title,
+    slug: page.slug,
+    content: page.content,
+    dynamicAdaptor: page.dynamicAdaptor,
+    description: page.description,
+    canonical: page.canonical,
+    opengraphImage: page.opengraphImage,
+})
+
+/** Campos gravados, um a um: nada além deles chega ao banco. */
+const toDocument = (page: IPageDocument): IPageDocument => ({
+    title: page.title,
+    slug: page.slug,
+    content: page.content,
+    dynamicAdaptor: page.dynamicAdaptor ?? '',
+    description: page.description ?? '',
+    canonical: page.canonical ?? '',
+    opengraphImage: page.opengraphImage ?? '',
+})
+
+const escapeRegex = (text: string) =>
+    text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const isDuplicateKey = (error: unknown) =>
+    error instanceof mongo.MongoServerError && error.code === 11000
+
+const getPages: IPageModels['getPages'] = async (isDynamic, search) => {
     await connectDB()
 
     const query: Record<string, unknown> = {}
 
-    if (isDynamic !== undefined) {
-        if (isDynamic) query.dynamicAdaptor = { $ne: '' }
-        else query.dynamicAdaptor = ''
+    if (isDynamic !== undefined)
+        query.dynamicAdaptor = isDynamic
+            ? { $nin: ['', null] }
+            : { $in: ['', null] }
+
+    if (search) {
+        const contains = { $regex: escapeRegex(search), $options: 'i' }
+        query.$or = [{ title: contains }, { slug: contains }]
     }
 
-    if (title) {
-        query.$or = [
-            { title: { $regex: title, $options: 'i' } },
-            { slug: { $regex: title, $options: 'i' } },
-        ]
-    }
+    const pages = await pagesModel
+        .find(query)
+        .select('title slug dynamicAdaptor opengraphImage updatedAt')
+        .lean<StoredPage[]>()
 
-    const pages = await pagesModel.find(query)
     return pages.map(page => ({
+        _id: page._id.toString(),
         title: page.title,
         slug: page.slug,
-        content: page.content,
         dynamicAdaptor: page.dynamicAdaptor,
-        _id: page._id.toString(),
-        description: page.description,
-        canonical: page.canonical,
         opengraphImage: page.opengraphImage,
+        updatedAt: page.updatedAt,
     }))
 }
 
 const createPage: IPageModels['createPage'] = async newPage => {
     await connectDB()
     try {
-        const createdPage = await pagesModel.create(newPage)
-        return {
-            title: createdPage.title,
-            slug: createdPage.slug,
-            content: createdPage.content,
-            _id: createdPage._id.toString(),
-            dynamicAdaptor: createdPage.dynamicAdaptor,
-            description: createdPage.description,
-            canonical: createdPage.canonical,
-            opengraphImage: createdPage.opengraphImage,
-        }
+        return toResponse(await pagesModel.create(toDocument(newPage)))
     } catch (error) {
-        if (error instanceof mongo.MongoServerError && error.code === 11000)
-            throw new Error(pageErrors.slugAlreadyExists)
-        throw new Error(pageErrors.pageNotCreated)
+        throw new Error(
+            isDuplicateKey(error)
+                ? pageErrors.slugAlreadyExists
+                : pageErrors.pageNotCreated,
+        )
     }
 }
 
 const getPageBySlug: IPageModels['getPageBySlug'] = async slug => {
     await connectDB()
-    const page = await pagesModel.findOne({ slug })
-    return {
-        title: page?.title,
-        slug: page?.slug,
-        content: page?.content,
-        _id: page?._id.toString(),
-        dynamicAdaptor: page?.dynamicAdaptor,
-        description: page?.description,
-        canonical: page?.canonical,
-        opengraphImage: page?.opengraphImage,
-    }
+    const page = await pagesModel.findOne({ slug }).lean<StoredPage>()
+    return page && toResponse(page)
 }
 
 const getPageById: IPageModels['getPageById'] = async id => {
+    if (!isValidObjectId(id)) return null
     await connectDB()
-    const page = await pagesModel.findById(id)
-    return {
-        title: page?.title,
-        slug: page?.slug,
-        content: page?.content,
-        _id: page?._id.toString(),
-        dynamicAdaptor: page?.dynamicAdaptor,
-        description: page?.description,
-        canonical: page?.canonical,
-        opengraphImage: page?.opengraphImage,
-    }
+    const page = await pagesModel.findById(id).lean<StoredPage>()
+    return page && toResponse(page)
 }
 
 const updatePage: IPageModels['updatePage'] = async page => {
+    if (!isValidObjectId(page._id)) return null
     await connectDB()
-
-    const existingPage = await pagesModel.findById(page._id)
-    if (!existingPage) throw new Error(pageErrors.pageNotFound)
-
-    Object.assign(existingPage, page)
-
     try {
-        const updatedPage = await existingPage.save()
-        return {
-            title: updatedPage.title,
-            slug: updatedPage.slug,
-            content: updatedPage.content,
-            _id: updatedPage._id.toString(),
-            dynamicAdaptor: updatedPage.dynamicAdaptor,
-            description: updatedPage.description,
-            canonical: updatedPage.canonical,
-            opengraphImage: updatedPage.opengraphImage,
-        }
+        const updatedPage = await pagesModel
+            .findByIdAndUpdate(
+                page._id,
+                { $set: toDocument(page) },
+                { new: true, runValidators: true },
+            )
+            .lean<StoredPage>()
+        return updatedPage && toResponse(updatedPage)
     } catch (error) {
-        console.log(error)
-        if (error instanceof mongo.MongoServerError && error.code === 11000)
-            throw new Error(pageErrors.slugAlreadyExists)
-        throw new Error(pageErrors.pageNotUpdated)
+        throw new Error(
+            isDuplicateKey(error)
+                ? pageErrors.slugAlreadyExists
+                : pageErrors.pageNotUpdated,
+        )
     }
 }
 
 const deletePage: IPageModels['deletePage'] = async id => {
+    if (!isValidObjectId(id)) return null
     await connectDB()
-    const deletedPage = await pagesModel.findByIdAndDelete(id)
-    return {
-        title: deletedPage?.title,
-        slug: deletedPage?.slug,
-        content: deletedPage?.content,
-        _id: deletedPage?._id.toString(),
-        dynamicAdaptor: deletedPage?.dynamicAdaptor,
-        description: deletedPage?.description,
-        canonical: deletedPage?.canonical,
-        opengraphImage: deletedPage?.opengraphImage,
-    }
+    const deletedPage = await pagesModel
+        .findByIdAndDelete(id)
+        .lean<StoredPage>()
+    return deletedPage && toResponse(deletedPage)
 }
 
 export const pageModels: IPageModels = {

@@ -1,23 +1,71 @@
 import { z } from 'zod'
 import { Data } from '@measured/puck'
 import { adapters } from '@/adapters'
+import { idSchema } from '../models.schemas'
 
 const normalSlugRegex =
     /^\/$|^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/
 
+/** Rotas do próprio CMS: uma página salva nelas nunca seria exibida. */
+const reservedSlugRegex = /^\/(admin|api)(\/|$)/
+
+// Schemas de cada campo, usados também pelos inputs do editor.
+export const titleSchema = z
+    .string()
+    .nonempty('Título da página é obrigatório')
+    .max(300, 'Título deve ter até 300 caracteres')
+export const slugSchema = z
+    .string()
+    .nonempty('Slug da página é obrigatório')
+    .max(300, 'Slug deve ter até 300 caracteres')
+export const dynamicAdaptorSchema = z.string().max(100)
+export const descriptionSchema = z
+    .string()
+    .max(1000, 'Descrição deve ter até 1000 caracteres')
+    .optional()
+export const canonicalSchema = z
+    .string()
+    .max(2048, 'URL canônica deve ter até 2048 caracteres')
+    .optional()
+export const opengraphImageSchema = z
+    .string()
+    .max(2048, 'URL da imagem deve ter até 2048 caracteres')
+    .optional()
+
+/** Busca do menu de páginas. */
+export const pageSearchSchema = z.string().max(200).optional()
+
+const blocksSchema = z.array(
+    z.object({
+        type: z.string(),
+        props: z.object({ id: z.string() }).passthrough(),
+    }),
+)
+
+/**
+ * Só o esqueleto que o Puck precisa para abrir a página. As props ficam livres:
+ * uma página salva com um bloco antigo tem que continuar abrindo.
+ */
+const contentShape = z.object({
+    root: z.object({}).passthrough().optional(),
+    content: blocksSchema.optional(),
+    zones: z.record(blocksSchema).optional(),
+})
+
 // Schema base para páginas
 const basePageSchema = z.object({
-    _id: z.string().optional(),
-    title: z.string().nonempty('Título da página é obrigatório'),
-    description: z.string().optional(),
-    canonical: z.string().optional(),
-    opengraphImage: z.string().optional(),
-    dynamicAdaptor: z.string().default(''),
-    slug: z.string().nonempty('Slug da página é obrigatório'),
-    content: z.custom<Data>(val => {
-        if (typeof val !== 'object' || val === null) return false
-        return true
-    }),
+    _id: idSchema.optional(),
+    title: titleSchema,
+    description: descriptionSchema,
+    canonical: canonicalSchema,
+    opengraphImage: opengraphImageSchema,
+    dynamicAdaptor: dynamicAdaptorSchema.default(''),
+    slug: slugSchema,
+    // `custom` devolve o objeto original: o parse não pode remover props.
+    content: z.custom<Data>(
+        value => contentShape.safeParse(value).success,
+        'Conteúdo da página inválido',
+    ),
 })
 
 /**
@@ -26,6 +74,15 @@ const basePageSchema = z.object({
  * passam na validação.
  */
 export const pageSchema = basePageSchema.superRefine((data, ctx) => {
+    if (reservedSlugRegex.test(data.slug)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['slug'],
+            message: 'As rotas /admin e /api são reservadas pelo CMS',
+        })
+        return
+    }
+
     // Rota normal
     if (!data.dynamicAdaptor) {
         if (!normalSlugRegex.test(data.slug)) {
@@ -40,7 +97,9 @@ export const pageSchema = basePageSchema.superRefine((data, ctx) => {
     }
 
     // Rota dinâmica
-    const adapter = adapters[data.dynamicAdaptor]
+    const adapter = Object.hasOwn(adapters, data.dynamicAdaptor)
+        ? adapters[data.dynamicAdaptor]
+        : undefined
     if (!adapter) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
@@ -101,11 +160,3 @@ export const pageSchema = basePageSchema.superRefine((data, ctx) => {
         return
     }
 })
-
-// Schemas separados para validação no editor
-export const titleSchema = z.string().nonempty('Título da página é obrigatório')
-export const slugSchema = z.string().nonempty('Slug da página é obrigatório')
-export const dynamicAdaptorSchema = z.string()
-export const descriptionSchema = z.string().optional()
-export const canonicalSchema = z.string().optional()
-export const opengraphImageSchema = z.string().optional()

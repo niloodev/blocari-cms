@@ -1,3 +1,8 @@
+export {
+    MAX_IMAGE_SIZE_BYTES,
+    MAX_IMAGE_SIZE_MB,
+} from '@/core/models/images/images.constants'
+
 interface BaseConstants {
     title: string
     nameLabel: string
@@ -18,12 +23,6 @@ interface EditConstants extends BaseConstants {
     saveButton: string
     deleteButton: string
 }
-
-// A imagem é enviada via Server Action como data URL (base64), o que infla
-// o payload em ~33%. Mantemos a margem abaixo do bodySizeLimit (20mb) definido
-// em next.config.ts para que a verificação no front evite o erro 413.
-export const MAX_IMAGE_SIZE_MB = 14
-export const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
 
 export const galleryPropertiesConstants = {
     CREATE: {

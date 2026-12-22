@@ -1,46 +1,11 @@
+import { notImplemented } from '@/core/tools/notImplemented'
 import { IImageModels } from '../images.types'
 
-const getImages: IImageModels['getImages'] = async () => {
-    console.log('API Images Fetched')
-    return []
-}
-
-const createImage: IImageModels['createImage'] = async () => {
-    console.log('API Image Created')
-    return {
-        name: 'teste',
-        src: 'https://example.com/teste.jpg',
-        _id: '123',
-    }
-}
-
-const getImageById: IImageModels['getImageById'] = async () => {
-    console.log('API Image Fetched')
-    return {
-        name: 'teste',
-        src: 'https://example.com/teste.jpg',
-        _id: '123',
-    }
-}
-
-const updateImage: IImageModels['updateImage'] = async () => {
-    console.log('API Image Updated')
-    return {
-        name: 'teste',
-        src: 'https://example.com/teste.jpg',
-        _id: '123',
-    }
-}
-
-const getImageData: IImageModels['getImageData'] = async () => {
-    console.log('API Image Data Fetched')
-    return null
-}
-
+/** Ainda não há contrato de backend para este modo (ver docs/DECISIONS.md). */
 export const imageModels: IImageModels = {
-    getImages,
-    createImage,
-    getImageById,
-    updateImage,
-    getImageData,
+    getImages: notImplemented('getImages'),
+    createImage: notImplemented('createImage'),
+    getImageById: notImplemented('getImageById'),
+    updateImage: notImplemented('updateImage'),
+    getImageData: notImplemented('getImageData'),
 }

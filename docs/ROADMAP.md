@@ -10,7 +10,7 @@ A stage closes when checks and build are green, reviewers approve the diff, docs
 | 1 | Agent docs and harness | core under 30 KB, five concept docs loading by path | ✅ |
 | 2 | Dependencies and infrastructure | no applicable advisory open; both compose profiles valid | ✅ |
 | 3 | Admin authentication | every server action refuses a request without a session | ✅ |
-| 4 | Input validation and data layer | parsed data is what is stored; lists carry no content or bytes | ☐ |
+| 4 | Input validation and data layer | parsed data is what is stored; lists carry no content or bytes | ✅ |
 | 5 | Editor fixes | uploading or publishing never discards a draft | ☐ |
 | 6 | Public page performance | no editor code in the public bundle; first-load JS measured | ☐ |
 | 7 | Layers, cleanup, accessibility | dependency rule enforced by lint; audits re-run | ☐ |

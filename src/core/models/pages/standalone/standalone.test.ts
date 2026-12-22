@@ -1,14 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mongo, Types } from 'mongoose'
 import { pageModels } from './standalone'
-import { connectDB } from '@/core/services/mongodb'
 import { pagesModel } from './standalone.schemas'
 import { pageErrors } from '@/core/controllers/pages/pages.errors'
-import { mongo, HydratedDocument } from 'mongoose'
-import { Data } from '@measured/puck'
+import { IPage } from '../pages.types'
 
-vi.mock('@/core/services/mongodb', () => ({
-    connectDB: vi.fn(),
-}))
+vi.mock('@/core/services/mongodb', () => ({ connectDB: vi.fn() }))
 
 vi.mock('./standalone.schemas', () => ({
     pagesModel: {
@@ -16,247 +12,196 @@ vi.mock('./standalone.schemas', () => ({
         create: vi.fn(),
         findOne: vi.fn(),
         findById: vi.fn(),
+        findByIdAndUpdate: vi.fn(),
         findByIdAndDelete: vi.fn(),
     },
 }))
 
+const id = '64b7f0f0f0f0f0f0f0f0f0f0'
+
+const page: IPage = {
+    title: 'Página',
+    slug: '/pagina',
+    content: { root: {}, content: [], zones: {} },
+    dynamicAdaptor: '',
+    description: 'Descrição',
+    canonical: '',
+    opengraphImage: '',
+}
+const stored = { ...page, _id: new Types.ObjectId(id), __v: 0 }
+const response = { ...page, _id: id }
+
+/** Query do Mongoose: encadeia e resolve no `lean`. */
+const query = (result: unknown) => {
+    const chain = {
+        select: vi.fn(() => chain),
+        lean: vi.fn(() =>
+            result instanceof Error
+                ? Promise.reject(result)
+                : Promise.resolve(result),
+        ),
+    }
+    return chain as never
+}
+
+const duplicateKey = new mongo.MongoServerError({
+    message: 'duplicate key error',
+    code: 11000,
+})
+
 describe('Standalone: Pages', () => {
-    const mockContent: Data = {
-        root: {},
-        content: [],
-        zones: {},
-    }
-
-    const mockPage = {
-        _id: '123',
-        title: 'Test Page',
-        slug: 'test-page',
-        content: mockContent,
-        dynamicAdaptor: 'products' as const,
-    }
-
-    type MockDocument = HydratedDocument<typeof mockPage>
-
-    const mockMongoPage: MockDocument = {
-        ...mockPage,
-        _id: { toString: () => '123' },
-    } as MockDocument
-
-    beforeEach(() => {
-        vi.clearAllMocks()
-    })
+    beforeEach(() => vi.clearAllMocks())
 
     describe('getPages', () => {
-        it('should return a list of pages when no filter is provided', async () => {
-            const mockPages = [mockMongoPage]
-            vi.mocked(pagesModel.find).mockResolvedValue(mockPages)
+        it('should list pages without their content', async () => {
+            const { content: _content, ...summary } = stored
+            const updatedAt = new Date()
+            const chain = query([{ ...summary, updatedAt }])
+            vi.mocked(pagesModel.find).mockReturnValue(chain)
 
             const result = await pageModels.getPages()
 
-            expect(connectDB).toHaveBeenCalled()
             expect(pagesModel.find).toHaveBeenCalledWith({})
-            expect(result).toEqual([mockPage])
+            expect(
+                (chain as { select: ReturnType<typeof vi.fn> }).select,
+            ).toHaveBeenCalledWith(expect.not.stringContaining('content'))
+            expect(result).toEqual([
+                {
+                    _id: id,
+                    title: page.title,
+                    slug: page.slug,
+                    dynamicAdaptor: '',
+                    opengraphImage: '',
+                    updatedAt,
+                },
+            ])
         })
 
-        it('should return only dynamic pages when isDynamic is true', async () => {
-            const mockPages = [mockMongoPage]
-            vi.mocked(pagesModel.find).mockResolvedValue(mockPages)
+        it.each([
+            [true, { dynamicAdaptor: { $nin: ['', null] } }],
+            [false, { dynamicAdaptor: { $in: ['', null] } }],
+        ])('should filter by isDynamic %s', async (isDynamic, filter) => {
+            vi.mocked(pagesModel.find).mockReturnValue(query([]))
+            await pageModels.getPages(isDynamic)
+            expect(pagesModel.find).toHaveBeenCalledWith(filter)
+        })
 
-            const result = await pageModels.getPages(true)
-
-            expect(connectDB).toHaveBeenCalled()
+        it('should search for the literal text, not a regex', async () => {
+            vi.mocked(pagesModel.find).mockReturnValue(query([]))
+            await pageModels.getPages(undefined, '(a+)+$')
+            const contains = {
+                $regex: '\\(a\\+\\)\\+\\$',
+                $options: 'i',
+            }
             expect(pagesModel.find).toHaveBeenCalledWith({
-                dynamicAdaptor: { $ne: '' },
+                $or: [{ title: contains }, { slug: contains }],
             })
-            expect(result).toEqual([mockPage])
-        })
-
-        it('should return only static pages when isDynamic is false', async () => {
-            const mockPages = [mockMongoPage]
-            vi.mocked(pagesModel.find).mockResolvedValue(mockPages)
-
-            const result = await pageModels.getPages(false)
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.find).toHaveBeenCalledWith({ dynamicAdaptor: '' })
-            expect(result).toEqual([mockPage])
         })
     })
 
     describe('createPage', () => {
-        it('should create a new page successfully', async () => {
-            vi.mocked(pagesModel.create).mockResolvedValue(
-                mockMongoPage as unknown as Array<MockDocument>,
-            )
+        it('should store only the known fields', async () => {
+            vi.mocked(pagesModel.create).mockResolvedValue(stored as never)
 
-            const result = await pageModels.createPage(mockPage)
+            const result = await pageModels.createPage({
+                ...page,
+                _id: id,
+                isAdmin: true,
+            } as IPage)
 
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.create).toHaveBeenCalledWith(mockPage)
-            expect(result).toEqual(mockPage)
+            expect(pagesModel.create).toHaveBeenCalledWith(page)
+            expect(result).toEqual(response)
         })
 
-        it('should throw an error when slug already exists', async () => {
-            const mongoError = new mongo.MongoServerError({
-                message: 'duplicate key error',
-                code: 11000,
-            })
-            vi.mocked(pagesModel.create).mockRejectedValue(mongoError)
-
-            await expect(pageModels.createPage(mockPage)).rejects.toThrow(
-                pageErrors.slugAlreadyExists,
-            )
-        })
-
-        it('should throw an error when page is not created', async () => {
-            vi.mocked(pagesModel.create).mockRejectedValue(new Error('Error'))
-
-            await expect(pageModels.createPage(mockPage)).rejects.toThrow(
-                pageErrors.pageNotCreated,
-            )
+        it.each([
+            [duplicateKey, pageErrors.slugAlreadyExists],
+            [new Error('Error'), pageErrors.pageNotCreated],
+        ])('should translate %s', async (error, message) => {
+            vi.mocked(pagesModel.create).mockRejectedValue(error)
+            await expect(pageModels.createPage(page)).rejects.toThrow(message)
         })
     })
 
     describe('getPageBySlug', () => {
-        it('should return a page by slug', async () => {
-            vi.mocked(pagesModel.findOne).mockResolvedValue(mockMongoPage)
+        it('should return the page, or null when there is none', async () => {
+            vi.mocked(pagesModel.findOne).mockReturnValueOnce(query(stored))
+            expect(await pageModels.getPageBySlug('/pagina')).toEqual(response)
+            expect(pagesModel.findOne).toHaveBeenCalledWith({ slug: '/pagina' })
 
-            const result = await pageModels.getPageBySlug('test-page')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findOne).toHaveBeenCalledWith({
-                slug: 'test-page',
-            })
-            expect(result).toEqual(mockPage)
-        })
-
-        it('should return undefined when page does not exist', async () => {
-            vi.mocked(pagesModel.findOne).mockResolvedValue(null)
-
-            const result = await pageModels.getPageBySlug('non-existent')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findOne).toHaveBeenCalledWith({
-                slug: 'non-existent',
-            })
-            expect(result).toEqual({
-                title: undefined,
-                slug: undefined,
-                content: undefined,
-                _id: undefined,
-            })
+            vi.mocked(pagesModel.findOne).mockReturnValueOnce(query(null))
+            expect(await pageModels.getPageBySlug('/nada')).toBeNull()
         })
     })
 
     describe('getPageById', () => {
-        it('should return a page by ID', async () => {
-            vi.mocked(pagesModel.findById).mockResolvedValue(mockMongoPage)
+        it('should return the page, or null when there is none', async () => {
+            vi.mocked(pagesModel.findById).mockReturnValueOnce(query(stored))
+            expect(await pageModels.getPageById(id)).toEqual(response)
 
-            const result = await pageModels.getPageById('123')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findById).toHaveBeenCalledWith('123')
-            expect(result).toEqual(mockPage)
-        })
-
-        it('should return undefined when page does not exist', async () => {
-            vi.mocked(pagesModel.findById).mockResolvedValue(null)
-
-            const result = await pageModels.getPageById('non-existent')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findById).toHaveBeenCalledWith('non-existent')
-            expect(result).toEqual({
-                title: undefined,
-                slug: undefined,
-                content: undefined,
-                _id: undefined,
-            })
+            vi.mocked(pagesModel.findById).mockReturnValueOnce(query(null))
+            expect(await pageModels.getPageById(id)).toBeNull()
         })
     })
 
     describe('updatePage', () => {
-        it('should update a page successfully', async () => {
-            const mockExistingPage = {
-                ...mockMongoPage,
-                save: vi.fn().mockResolvedValue(mockMongoPage),
-            }
-
-            vi.mocked(pagesModel.findById).mockResolvedValue(mockExistingPage)
-
-            const result = await pageModels.updatePage(mockPage)
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findById).toHaveBeenCalledWith('123')
-            expect(mockExistingPage.save).toHaveBeenCalled()
-            expect(result).toEqual(mockPage)
-        })
-
-        it('should throw an error when page does not exist', async () => {
-            vi.mocked(pagesModel.findById).mockResolvedValue(null)
-
-            await expect(pageModels.updatePage(mockPage)).rejects.toThrow(
-                pageErrors.pageNotFound,
+        it('should replace the known fields only', async () => {
+            vi.mocked(pagesModel.findByIdAndUpdate).mockReturnValue(
+                query(stored),
             )
-        })
 
-        it('should throw an error when slug already exists', async () => {
-            const mockExistingPage = {
-                ...mockMongoPage,
-                save: vi.fn().mockRejectedValue(
-                    new mongo.MongoServerError({
-                        message: 'duplicate key error',
-                        code: 11000,
-                    }),
-                ),
-            }
+            const result = await pageModels.updatePage({
+                ...response,
+                extra: 1,
+            } as typeof response)
 
-            vi.mocked(pagesModel.findById).mockResolvedValue(mockExistingPage)
-
-            await expect(pageModels.updatePage(mockPage)).rejects.toThrow(
-                pageErrors.slugAlreadyExists,
+            expect(pagesModel.findByIdAndUpdate).toHaveBeenCalledWith(
+                id,
+                { $set: page },
+                { new: true, runValidators: true },
             )
+            expect(result).toEqual(response)
         })
 
-        it('should throw an error when page is not updated', async () => {
-            vi.mocked(pagesModel.findById).mockResolvedValue({
-                save: vi.fn().mockRejectedValue(new Error('Error')),
-            })
+        it('should return null when the page does not exist', async () => {
+            vi.mocked(pagesModel.findByIdAndUpdate).mockReturnValue(query(null))
+            expect(await pageModels.updatePage(response)).toBeNull()
+        })
 
-            await expect(pageModels.updatePage(mockPage)).rejects.toThrow(
-                pageErrors.pageNotUpdated,
+        it.each([
+            [duplicateKey, pageErrors.slugAlreadyExists],
+            [new Error('Error'), pageErrors.pageNotUpdated],
+        ])('should translate %s', async (error, message) => {
+            vi.mocked(pagesModel.findByIdAndUpdate).mockReturnValue(
+                query(error),
+            )
+            await expect(pageModels.updatePage(response)).rejects.toThrow(
+                message,
             )
         })
     })
 
     describe('deletePage', () => {
-        it('should delete a page successfully', async () => {
-            vi.mocked(pagesModel.findByIdAndDelete).mockResolvedValue(
-                mockMongoPage,
+        it('should return the deleted page, or null', async () => {
+            vi.mocked(pagesModel.findByIdAndDelete).mockReturnValueOnce(
+                query(stored),
             )
+            expect(await pageModels.deletePage(id)).toEqual(response)
 
-            const result = await pageModels.deletePage('123')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findByIdAndDelete).toHaveBeenCalledWith('123')
-            expect(result).toEqual(mockPage)
-        })
-
-        it('should return undefined when page does not exist', async () => {
-            vi.mocked(pagesModel.findByIdAndDelete).mockResolvedValue(null)
-
-            const result = await pageModels.deletePage('non-existent')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(pagesModel.findByIdAndDelete).toHaveBeenCalledWith(
-                'non-existent',
+            vi.mocked(pagesModel.findByIdAndDelete).mockReturnValueOnce(
+                query(null),
             )
-            expect(result).toEqual({
-                title: undefined,
-                slug: undefined,
-                content: undefined,
-                _id: undefined,
-            })
+            expect(await pageModels.deletePage(id)).toBeNull()
         })
+    })
+
+    it('should not query with an invalid id', async () => {
+        expect(await pageModels.getPageById('nada')).toBeNull()
+        expect(await pageModels.deletePage('nada')).toBeNull()
+        expect(
+            await pageModels.updatePage({ ...response, _id: 'nada' }),
+        ).toBeNull()
+        expect(pagesModel.findById).not.toHaveBeenCalled()
+        expect(pagesModel.findByIdAndDelete).not.toHaveBeenCalled()
+        expect(pagesModel.findByIdAndUpdate).not.toHaveBeenCalled()
     })
 })

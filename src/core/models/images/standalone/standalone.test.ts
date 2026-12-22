@@ -1,194 +1,185 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { Types } from 'mongoose'
 import { imageModels } from './standalone'
-import { connectDB } from '@/core/services/mongodb'
 import { imagesModel } from './standalone.schemas'
 import { imageErrors } from '@/core/controllers/images/images.errors'
 
-vi.mock('@/core/services/mongodb', () => ({
-    connectDB: vi.fn(),
-}))
+vi.mock('@/core/services/mongodb', () => ({ connectDB: vi.fn() }))
 
 vi.mock('./standalone.schemas', () => ({
     imagesModel: {
         find: vi.fn(),
         create: vi.fn(),
         findById: vi.fn(),
+        findByIdAndUpdate: vi.fn(),
     },
 }))
 
-// Documento como gravado no Mongo: binário em `data` + `mimeType`.
-const makeDoc = (overrides: Record<string, unknown> = {}) => ({
-    _id: { toString: () => '123' },
-    name: 'Test Image',
-    data: 'QUJD',
-    mimeType: 'image/jpeg',
-    alt: undefined,
-    title: undefined,
-    ...overrides,
-})
+const id = '64b7f0f0f0f0f0f0f0f0f0f0'
+const updatedAt = new Date(1000)
+const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB'
 
-// O `src` público é derivado do _id e servido pela rota /api/images/[id].
-const expectedResponse = {
-    name: 'Test Image',
-    src: '/api/images/123',
-    alt: undefined,
-    title: undefined,
-    _id: '123',
+const stored = {
+    _id: new Types.ObjectId(id),
+    name: 'Foto',
+    alt: 'Uma foto',
+    title: '',
+    mimeType: 'image/png',
+    updatedAt,
+}
+const response = {
+    _id: id,
+    name: 'Foto',
+    alt: 'Uma foto',
+    title: '',
+    mimeType: 'image/png',
+    src: `/api/images/${id}`,
+    version: '1000',
+}
+
+const query = (result: unknown) => {
+    const chain = {
+        select: vi.fn(() => chain),
+        lean: vi.fn(() =>
+            result instanceof Error
+                ? Promise.reject(result)
+                : Promise.resolve(result),
+        ),
+    }
+    return chain as never
 }
 
 describe('Standalone: Images', () => {
-    beforeEach(() => {
-        vi.clearAllMocks()
+    beforeEach(() => vi.clearAllMocks())
+
+    it('should list images without loading their binary', async () => {
+        const chain = query([stored])
+        vi.mocked(imagesModel.find).mockReturnValue(chain)
+
+        expect(await imageModels.getImages()).toEqual([response])
+        expect(
+            (chain as { select: ReturnType<typeof vi.fn> }).select,
+        ).toHaveBeenCalledWith('-data')
     })
 
-    describe('getImages', () => {
-        it('should return a list of images with served src', async () => {
-            vi.mocked(imagesModel.find).mockResolvedValue([makeDoc()])
-
-            const result = await imageModels.getImages()
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(imagesModel.find).toHaveBeenCalled()
-            expect(result).toEqual([expectedResponse])
-        })
+    it('should open images saved before dates were recorded', async () => {
+        vi.mocked(imagesModel.find).mockReturnValue(
+            query([{ ...stored, updatedAt: undefined }]),
+        )
+        expect((await imageModels.getImages())[0].version).toBe('0')
     })
 
     describe('createImage', () => {
-        it('should store the base64 binary in Mongo and return served src', async () => {
-            vi.mocked(imagesModel.create).mockResolvedValue(makeDoc() as never)
+        it('should store the type found in the bytes', async () => {
+            vi.mocked(imagesModel.create).mockResolvedValue(stored as never)
 
             const result = await imageModels.createImage({
-                name: 'Test Image',
-                src: 'data:image/jpeg;base64,QUJD',
+                name: 'Foto',
+                src: `data:image/jpeg;base64,${png}`,
             })
 
-            expect(connectDB).toHaveBeenCalled()
-            // base64 e mimeType extraídos do data URL e persistidos.
             expect(imagesModel.create).toHaveBeenCalledWith({
-                name: 'Test Image',
-                data: 'QUJD',
-                mimeType: 'image/jpeg',
+                name: 'Foto',
                 alt: undefined,
                 title: undefined,
+                data: png,
+                mimeType: 'image/png',
             })
-            expect(result).toEqual(expectedResponse)
+            expect(result).toEqual(response)
         })
 
-        it('should throw an error when image is not created', async () => {
-            vi.mocked(imagesModel.create).mockRejectedValue(new Error('Error'))
-
+        it('should fail when the content is not an image', async () => {
             await expect(
                 imageModels.createImage({
-                    name: 'Test Image',
-                    src: 'data:image/jpeg;base64,QUJD',
+                    name: 'x',
+                    src: 'data:image/png;base64,PGh0bWw+',
                 }),
             ).rejects.toThrow(imageErrors.imageNotCreated)
+            expect(imagesModel.create).not.toHaveBeenCalled()
         })
     })
 
     describe('getImageById', () => {
-        it('should return an image by ID with served src', async () => {
-            vi.mocked(imagesModel.findById).mockResolvedValue(makeDoc())
+        it('should return the image, or null when there is none', async () => {
+            vi.mocked(imagesModel.findById).mockReturnValueOnce(query(stored))
+            expect(await imageModels.getImageById(id)).toEqual(response)
 
-            const result = await imageModels.getImageById('123')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(imagesModel.findById).toHaveBeenCalledWith('123')
-            expect(result).toEqual(expectedResponse)
-        })
-
-        it('should return empty fields when image does not exist', async () => {
-            vi.mocked(imagesModel.findById).mockResolvedValue(null)
-
-            const result = await imageModels.getImageById('non-existent')
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(imagesModel.findById).toHaveBeenCalledWith('non-existent')
-            expect(result).toEqual({
-                name: undefined,
-                src: '',
-                alt: undefined,
-                title: undefined,
-                _id: undefined,
-            })
+            vi.mocked(imagesModel.findById).mockReturnValueOnce(query(null))
+            expect(await imageModels.getImageById(id)).toBeNull()
         })
     })
 
     describe('updateImage', () => {
-        it('should update an image successfully', async () => {
-            const existing = makeDoc({
-                save: vi.fn().mockImplementation(function (this: unknown) {
-                    return this
-                }),
-            })
-            vi.mocked(imagesModel.findById).mockResolvedValue(existing)
+        const update = { _id: id, name: 'Nova', src: `/api/images/${id}` }
 
-            const result = await imageModels.updateImage({
-                _id: '123',
-                name: 'Updated Image',
-            })
-
-            expect(connectDB).toHaveBeenCalled()
-            expect(imagesModel.findById).toHaveBeenCalledWith('123')
-            expect(existing.save).toHaveBeenCalled()
-            expect(existing.name).toBe('Updated Image')
-            expect(result.src).toBe('/api/images/123')
-        })
-
-        it('should re-store the binary when a new base64 is provided', async () => {
-            const existing = makeDoc({
-                save: vi.fn().mockImplementation(function (this: unknown) {
-                    return this
-                }),
-            })
-            vi.mocked(imagesModel.findById).mockResolvedValue(existing)
-
-            await imageModels.updateImage({
-                _id: '123',
-                src: 'data:image/png;base64,WFla',
-            })
-
-            expect(existing.data).toBe('WFla')
-            expect(existing.mimeType).toBe('image/png')
-        })
-
-        it('should throw an error when image does not exist', async () => {
-            vi.mocked(imagesModel.findById).mockResolvedValue(null)
-
-            await expect(
-                imageModels.updateImage({ _id: '123', name: 'X' }),
-            ).rejects.toThrow(imageErrors.imageNotFound)
-        })
-
-        it('should throw an error when image is not updated', async () => {
-            vi.mocked(imagesModel.findById).mockResolvedValue(
-                makeDoc({
-                    save: vi.fn().mockRejectedValue(new Error('Error')),
-                }),
+        it('should keep the binary when only the texts change', async () => {
+            vi.mocked(imagesModel.findByIdAndUpdate).mockReturnValue(
+                query(stored),
             )
+            await imageModels.updateImage({ ...update, alt: '' })
+            expect(imagesModel.findByIdAndUpdate).toHaveBeenCalledWith(
+                id,
+                { $set: { name: 'Nova', alt: '' } },
+                { new: true, runValidators: true },
+            )
+        })
 
-            await expect(
-                imageModels.updateImage({ _id: '123', name: 'X' }),
-            ).rejects.toThrow(imageErrors.imageNotUpdated)
+        it('should replace the binary when a new image is sent', async () => {
+            vi.mocked(imagesModel.findByIdAndUpdate).mockReturnValue(
+                query(stored),
+            )
+            await imageModels.updateImage({
+                ...update,
+                src: `data:image/png;base64,${png}`,
+            })
+            expect(imagesModel.findByIdAndUpdate).toHaveBeenCalledWith(
+                id,
+                { $set: { name: 'Nova', data: png, mimeType: 'image/png' } },
+                expect.anything(),
+            )
+        })
+
+        it('should return null when the image does not exist', async () => {
+            vi.mocked(imagesModel.findByIdAndUpdate).mockReturnValue(
+                query(null),
+            )
+            expect(await imageModels.updateImage(update)).toBeNull()
+        })
+
+        it('should translate a failure', async () => {
+            vi.mocked(imagesModel.findByIdAndUpdate).mockReturnValue(
+                query(new Error('Error')),
+            )
+            await expect(imageModels.updateImage(update)).rejects.toThrow(
+                imageErrors.imageNotUpdated,
+            )
         })
     })
 
-    describe('getImageData', () => {
-        it('should return the raw binary and mimeType', async () => {
-            vi.mocked(imagesModel.findById).mockResolvedValue(makeDoc())
-
-            const result = await imageModels.getImageData('123')
-
-            expect(imagesModel.findById).toHaveBeenCalledWith('123')
-            expect(result).toEqual({ data: 'QUJD', mimeType: 'image/jpeg' })
+    it('should return the binary, or null when there is none', async () => {
+        vi.mocked(imagesModel.findById).mockReturnValueOnce(
+            query({ ...stored, data: png }),
+        )
+        expect(await imageModels.getImageData(id)).toEqual({
+            data: png,
+            mimeType: 'image/png',
+            version: '1000',
         })
 
-        it('should return null when image does not exist', async () => {
-            vi.mocked(imagesModel.findById).mockResolvedValue(null)
+        vi.mocked(imagesModel.findById).mockReturnValueOnce(query(null))
+        expect(await imageModels.getImageData(id)).toBeNull()
+    })
 
-            const result = await imageModels.getImageData('non-existent')
-
-            expect(result).toBeNull()
-        })
+    it('should not query with an invalid id', async () => {
+        expect(await imageModels.getImageData('nada')).toBeNull()
+        expect(await imageModels.getImageById('nada')).toBeNull()
+        expect(
+            await imageModels.updateImage({
+                _id: 'nada',
+                name: 'x',
+                src: '/api/images/nada',
+            }),
+        ).toBeNull()
+        expect(imagesModel.findById).not.toHaveBeenCalled()
+        expect(imagesModel.findByIdAndUpdate).not.toHaveBeenCalled()
     })
 })

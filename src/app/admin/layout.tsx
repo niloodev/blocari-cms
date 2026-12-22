@@ -10,59 +10,7 @@ export const metadata: Metadata = {
         default: 'Blocari CMS',
         template: '%s | Blocari CMS',
     },
-    description: 'CMS moderno e flexível construído com Next.js',
-    applicationName: 'Blocari CMS',
-    authors: [
-        {
-            name: 'Blocari',
-            url: 'https://blocari.com.br',
-        },
-    ],
-    generator: 'Next.js',
-    keywords: [
-        'cms',
-        'nextjs',
-        'react',
-        'typescript',
-        'gerenciador de conteúdo',
-        'dashboard',
-        'admin',
-        'blocari',
-    ],
-    referrer: 'origin-when-cross-origin',
-    creator: 'Blocari',
-    publisher: 'Blocari',
-    formatDetection: {
-        email: false,
-        address: false,
-        telephone: false,
-    },
-    metadataBase: new URL('https://blocari.com.br'),
-    alternates: {
-        canonical: '/',
-    },
-    openGraph: {
-        title: 'Blocari CMS',
-        description: 'CMS moderno e flexível construído com Next.js',
-        url: 'https://blocari.com.br',
-        siteName: 'Blocari CMS',
-        locale: 'pt_BR',
-        type: 'website',
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Blocari CMS',
-        description: 'CMS moderno e flexível construído com Next.js',
-        creator: '@blocari',
-    },
-    verification: {
-        google: 'google-site-verification-code',
-        other: {
-            'msvalidate.01': 'microsoft-site-verification-code',
-        },
-    },
-    category: 'technology',
-    classification: 'Content Management System',
+    robots: { index: false, follow: false },
 }
 
 export default function AdminLayout({

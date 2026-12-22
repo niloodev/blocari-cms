@@ -36,3 +36,38 @@ export const isValidImageBase64 = (base64Data: string): boolean => {
     const mimeType = extractMimeTypeFromBase64(base64Data)
     return mimeType?.startsWith('image/') || false
 }
+
+const imageSignatures: { type: string; matches: (head: string) => boolean }[] =
+    [
+        { type: 'image/jpeg', matches: h => h.startsWith('\xff\xd8\xff') },
+        { type: 'image/png', matches: h => h.startsWith('\x89PNG\r\n\x1a\n') },
+        { type: 'image/gif', matches: h => /^GIF8[79]a/.test(h) },
+        {
+            type: 'image/webp',
+            matches: h => h.startsWith('RIFF') && h.slice(8, 12) === 'WEBP',
+        },
+        {
+            type: 'image/avif',
+            matches: h => /^ftypavi[fs]$/.test(h.slice(4, 12)),
+        },
+    ]
+
+/**
+ * Descobre o tipo da imagem pelos primeiros bytes. O tipo declarado no data URL
+ * é escrito pelo cliente e não serve como garantia.
+ * @returns O tipo MIME, ou null se não for base64 ou não for um formato aceito
+ */
+export const detectImageType = (dataUrl: string): string | null => {
+    if (!isValidImageBase64(dataUrl)) return null
+
+    const data = removeDataUrlPrefix(dataUrl)
+    if (data.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data))
+        return null
+
+    const head = atob(data.slice(0, 32))
+    return imageSignatures.find(({ matches }) => matches(head))?.type ?? null
+}
+
+/** Tamanho em bytes do arquivo original de um data URL base64. */
+export const getBase64Size = (dataUrl: string): number =>
+    Math.floor((removeDataUrlPrefix(dataUrl).length * 3) / 4)

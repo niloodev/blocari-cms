@@ -1,7 +1,7 @@
 import mongoose, { Schema } from 'mongoose'
-import { IPage } from '../pages.types'
+import { IPageDocument } from '../pages.types'
 
-export const pagesSchema = new Schema<IPage>(
+export const pagesSchema = new Schema<IPageDocument>(
     {
         title: {
             type: String,
@@ -35,21 +35,9 @@ export const pagesSchema = new Schema<IPage>(
         content: {
             type: Object,
             required: true,
-            root: {
-                type: Object,
-                required: true,
-            },
-            content: {
-                type: [Object],
-                required: true,
-            },
-            zones: {
-                type: Object,
-                required: true,
-            },
         },
     },
-    { minimize: false },
+    { minimize: false, timestamps: true },
 )
 
 export const pagesModel =

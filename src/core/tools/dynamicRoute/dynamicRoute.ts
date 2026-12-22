@@ -1,4 +1,4 @@
-import { getPages, getPageBySlug } from '@/core/models/pages'
+import { getPageById, getPageBySlug, getPages } from '@/core/models/pages'
 import {
     extractDynamicParams,
     processValueRecursively,
@@ -30,18 +30,19 @@ export const verifySlug = async (
             dynamicPage.slug,
         )
 
-        if (dynamicParams) {
+        // A lista não traz conteúdo: só a página que casou é carregada.
+        const page = dynamicParams && (await getPageById(dynamicPage._id))
+        if (page) {
             return {
-                page: dynamicPage,
+                page,
                 dynamicParams,
-                dynamicAdaptor:
-                    dynamicPage.dynamicAdaptor as keyof typeof adapters,
+                dynamicAdaptor: page.dynamicAdaptor as keyof typeof adapters,
             }
         }
     }
 
     const staticPage = await getPageBySlug(requestedSlug)
-    if (staticPage?._id) {
+    if (staticPage) {
         return {
             page: staticPage,
             dynamicParams: null,

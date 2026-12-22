@@ -1,5 +1,10 @@
 export { imageModels } from './images'
-export type { IImage, IImageResponse, IImageData } from './images.types'
+export type {
+    IImage,
+    IImageUpdate,
+    IImageResponse,
+    IImageData,
+} from './images.types'
 export {
     getImages,
     createImage,

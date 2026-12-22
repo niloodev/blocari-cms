@@ -1,4 +1,8 @@
-import { EditorPage } from '@/modules/editor/components/pages'
+import {
+    EditorPage,
+    EditorPageLoading,
+} from '@/modules/editor/components/pages'
+import { Suspense } from 'react'
 import { isAdmin } from '@/core/services/auth'
 import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
@@ -14,9 +18,14 @@ interface EditorProps {
 }
 
 export default async function Editor({ searchParams }: EditorProps) {
+    // Antes do Suspense: um redirect depois que a resposta começou vira 200.
     if (!(await isAdmin())) redirect('/admin/login')
 
     const id = (await searchParams)?.id
 
-    return <EditorPage id={id} />
+    return (
+        <Suspense fallback={<EditorPageLoading />}>
+            <EditorPage id={id} />
+        </Suspense>
+    )
 }

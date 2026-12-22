@@ -1,101 +1,119 @@
 import { connectDB } from '@/core/services/mongodb'
-import { IImageModels } from '../images.types'
+import { IImage, IImageModels, IImageResponse } from '../images.types'
 import { imagesModel } from './standalone.schemas'
 import { imageErrors } from '@/core/controllers/images/images.errors'
-import { extractMimeTypeFromBase64, removeDataUrlPrefix } from '@/core/tools'
+import { detectImageType, removeDataUrlPrefix } from '@/core/tools'
+import { isValidObjectId, Types } from 'mongoose'
 
-/** Caminho público servido pela rota /api/images/[id]. */
-const srcFor = (id: string) => `/api/images/${id}`
+type StoredImage = Omit<IImage, '_id' | 'src'> & {
+    _id: Types.ObjectId
+    data: string
+    mimeType: string
+    updatedAt?: Date
+}
 
-const isBase64Image = (src?: string) =>
-    typeof src === 'string' && src.startsWith('data:image/')
+/** Imagens gravadas antes de a data ser registrada ficam na versão 0. */
+const versionOf = (image: Pick<StoredImage, 'updatedAt'>) =>
+    String(image.updatedAt?.getTime() ?? 0)
+
+const toResponse = (image: Omit<StoredImage, 'data'>): IImageResponse => ({
+    _id: image._id.toString(),
+    name: image.name,
+    /** Caminho público servido pela rota /api/images/[id]. */
+    src: `/api/images/${image._id}`,
+    alt: image.alt,
+    title: image.title,
+    mimeType: image.mimeType,
+    version: versionOf(image),
+})
+
+/** Binário e tipo de um data URL. O tipo vem dos bytes, não do que foi dito. */
+const toBinary = (src: string) => {
+    const mimeType = detectImageType(src)
+    if (!mimeType) throw new Error(imageErrors.imageNotValid)
+    return { data: removeDataUrlPrefix(src), mimeType }
+}
 
 const getImages: IImageModels['getImages'] = async () => {
     await connectDB()
-    const images = await imagesModel.find()
-    return images.map(image => ({
-        name: image.name,
-        src: srcFor(image._id.toString()),
-        alt: image.alt,
-        title: image.title,
-        _id: image._id.toString(),
-    }))
+    const images = await imagesModel
+        .find()
+        .select('-data')
+        .lean<Omit<StoredImage, 'data'>[]>()
+    return images.map(toResponse)
 }
 
-const createImage: IImageModels['createImage'] = async newImage => {
+const createImage: IImageModels['createImage'] = async ({
+    name,
+    alt,
+    title,
+    src,
+}) => {
     await connectDB()
     try {
-        const mimeType = extractMimeTypeFromBase64(newImage.src) || 'image/jpeg'
-        const data = removeDataUrlPrefix(newImage.src)
-
-        const createdImage = await imagesModel.create({
-            name: newImage.name,
-            data,
-            mimeType,
-            alt: newImage.alt,
-            title: newImage.title,
-        })
-
-        return {
-            name: createdImage.name,
-            src: srcFor(createdImage._id.toString()),
-            alt: createdImage.alt,
-            title: createdImage.title,
-            _id: createdImage._id.toString(),
-        }
+        return toResponse(
+            await imagesModel.create({ name, alt, title, ...toBinary(src) }),
+        )
     } catch {
         throw new Error(imageErrors.imageNotCreated)
     }
 }
 
 const getImageById: IImageModels['getImageById'] = async id => {
+    if (!isValidObjectId(id)) return null
     await connectDB()
-    const image = await imagesModel.findById(id)
-    return {
-        name: image?.name,
-        src: image ? srcFor(image._id.toString()) : '',
-        alt: image?.alt,
-        title: image?.title,
-        _id: image?._id.toString(),
-    }
+    const image = await imagesModel
+        .findById(id)
+        .select('-data')
+        .lean<Omit<StoredImage, 'data'>>()
+    return image && toResponse(image)
 }
 
-const updateImage: IImageModels['updateImage'] = async image => {
+const updateImage: IImageModels['updateImage'] = async ({
+    _id,
+    name,
+    alt,
+    title,
+    src,
+}) => {
+    if (!isValidObjectId(_id)) return null
     await connectDB()
-
-    const existingImage = await imagesModel.findById(image._id)
-    if (!existingImage) throw new Error(imageErrors.imageNotFound)
-
-    if (image.name !== undefined) existingImage.name = image.name
-    if (image.alt !== undefined) existingImage.alt = image.alt
-    if (image.title !== undefined) existingImage.title = image.title
-
-    // Só re-grava o binário se um novo base64 foi enviado.
-    if (isBase64Image(image.src)) {
-        existingImage.mimeType =
-            extractMimeTypeFromBase64(image.src as string) || 'image/jpeg'
-        existingImage.data = removeDataUrlPrefix(image.src as string)
-    }
-
     try {
-        const updatedImage = await existingImage.save()
-        return {
-            name: updatedImage.name,
-            src: srcFor(updatedImage._id.toString()),
-            alt: updatedImage.alt,
-            title: updatedImage.title,
-            _id: updatedImage._id.toString(),
-        }
+        const updatedImage = await imagesModel
+            .findByIdAndUpdate(
+                _id,
+                {
+                    $set: {
+                        name,
+                        ...(alt !== undefined && { alt }),
+                        ...(title !== undefined && { title }),
+                        // Só regrava o binário se uma nova imagem foi enviada.
+                        ...(src.startsWith('data:') && toBinary(src)),
+                    },
+                },
+                { new: true, runValidators: true },
+            )
+            .select('-data')
+            .lean<Omit<StoredImage, 'data'>>()
+        return updatedImage && toResponse(updatedImage)
     } catch {
         throw new Error(imageErrors.imageNotUpdated)
     }
 }
 
 const getImageData: IImageModels['getImageData'] = async id => {
+    if (!isValidObjectId(id)) return null
     await connectDB()
-    const image = await imagesModel.findById(id)
-    if (!image?.data || !image?.mimeType) return null
-    return { data: image.data, mimeType: image.mimeType }
+    const image = await imagesModel
+        .findById(id)
+        .select('data mimeType updatedAt')
+        .lean<StoredImage>()
+    if (!image?.data || !image.mimeType) return null
+    return {
+        data: image.data,
+        mimeType: image.mimeType,
+        version: versionOf(image),
+    }
 }
 
 export const imageModels: IImageModels = {

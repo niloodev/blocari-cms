@@ -21,12 +21,13 @@ Concept: images uploaded in the editor, stored as base64 in MongoDB and served b
 
 ## Rules
 
-- `src` has two meanings: a **data URL going in**, `/api/images/<id>` **coming out**. `srcFor` in `standalone.ts` is the only place that builds the public path.
-- `src` is not stored: Mongo keeps `data` (base64 without the prefix) and `mimeType`. Only `getImageData` returns bytes. Every other model method returns `IImageResponse`, without `data`.
-- `updateImage` rewrites the bytes only when `src` starts with `data:image/`. The edit form sends the served path back when the file did not change.
+- `src` has two meanings: a **data URL going in**, `/api/images/<id>` **coming out**. `toResponse` in `standalone.ts` is the only place that builds the public path.
+- `src` is not stored: Mongo keeps `data` (base64 without the prefix) and `mimeType`. Only `getImageData` loads bytes. Every other method projects `-data` and returns `IImageResponse`.
+- `updateImage` rewrites the bytes only when `src` starts with `data:`. The edit form sends the served path back when the file did not change.
 - Pages store the path string. Changing the `/api/images/<id>` format breaks stored content.
-- `MAX_IMAGE_SIZE_MB` (`GalleryProperties.constants.ts`) and `bodySizeLimit` (`next.config.ts`) move together: base64 adds about 33%.
-- Upload limits and allowed hosts: `docs/DECISIONS.md` 10 and 11 are the target. Check the code for what is already applied.
+- The type comes from the first bytes (`detectImageType`), never from the data URL or the file name. JPEG, PNG, WebP, AVIF and GIF only.
+- `MAX_IMAGE_SIZE_MB` (`images.constants.ts`) and `bodySizeLimit` (`next.config.ts`) move together: base64 adds about 33%.
+- The address of an image never changes, so its cache must stay short. Previews in the editor append `?v=<version>`; never store that suffix in a page.
 
 ## Implementation
 
@@ -34,8 +35,8 @@ Concept: images uploaded in the editor, stored as base64 in MongoDB and served b
 ```
 FieldFiles (File[]) -> handleFilesChange: size check, FileReader.readAsDataURL
   -> form 'src' = data URL (also the preview) -> galleryFormSchema
-  -> createImage / updateImage (server action, imageSchema)
-  -> standalone model: extractMimeTypeFromBase64 + removeDataUrlPrefix
+  -> createImage / updateImage (server action, imageSchema or imageUpdateSchema)
+  -> standalone model: detectImageType + removeDataUrlPrefix
   -> Mongo 'Images' { name, data, mimeType, alt, title }
   -> response with src = /api/images/<id>
 ```
@@ -44,7 +45,7 @@ FieldFiles (File[]) -> handleFilesChange: size check, FileReader.readAsDataURL
 ```
 <Image src="/api/images/<id>"> -> /_next/image -> GET /api/images/[id]
   -> getImageData -> Buffer.from(data, 'base64')
-  -> Content-Type = mimeType, Cache-Control: public, 1 year, immutable (404 when missing)
+  -> Content-Type = mimeType, ETag, 1 minute of cache, nosniff, sandbox CSP (404 when missing)
 ```
 
 - The preview before saving is a data URL, which `next/image` does not optimize. `next.config.ts` `images` sets the external hosts and SVG handling. The gallery path is same-origin and does not depend on `remotePatterns`.
@@ -71,16 +72,15 @@ FieldFiles (File[]) -> handleFilesChange: size check, FileReader.readAsDataURL
 
 Add a metadata field to the image, for example `credit`. Copy how `alt` travels.
 
-1. `src/core/models/images/images.schemas.ts`: add it to `imageSchema`. `IImage` and `IImageResponse` are inferred.
+1. `src/core/models/images/images.schemas.ts`: add it to `imageFields`, with a limit. The types are inferred.
 2. `src/core/models/images/standalone/standalone.schemas.ts`: add it to the Mongoose schema, not `required` (old documents do not have it). Restart the dev server: the compiled model is reused.
-3. `src/core/models/images/standalone/standalone.ts`: the returned object of `getImages`, `createImage`, `getImageById` and `updateImage`, plus the `create({...})` input and an `if (image.credit !== undefined)` in `updateImage`.
-4. `src/core/models/images/api/api.ts`: only if the field is required in the type.
-5. `GalleryProperties.schema.ts`: `galleryFormSchema`, or the resolver strips it.
-6. `GalleryProperties.constants.ts`: label and placeholder in `BaseConstants`, `CREATE` and `EDIT`.
-7. `GalleryProperties.hook.tsx`: `defaultValues`, both `form.reset` calls and the payload set after `updateImage`.
-8. `GalleryProperties.tsx`: a `FieldText` like the one for `alt`.
-9. `GalleryMenu.hook.tsx`: `selectedImagePayload` in `handleSelectImage`.
-10. Tests: `makeDoc` and `expectedResponse` in `standalone.test.ts`, `labelToKey` and the create payload in `GalleryProperties.test.tsx`, the selection payload in `GalleryMenu.test.tsx`.
+3. `src/core/models/images/standalone/standalone.ts`: `toResponse`, the `create({...})` input and the `$set` of `updateImage`.
+4. `GalleryProperties.schema.ts`: `galleryFormSchema`, or the resolver strips it.
+5. `GalleryProperties.constants.ts`: label and placeholder in `BaseConstants`, `CREATE` and `EDIT`.
+6. `GalleryProperties.hook.tsx`: `defaultValues`, both `form.reset` calls and the payload set after `updateImage`.
+7. `GalleryProperties.tsx`: a `FieldText` like the one for `alt`.
+8. `GalleryMenu.hook.tsx`: `selectedImagePayload` in `handleSelectImage`.
+9. Tests: `stored` and `response` in `standalone.test.ts`, `labelToKey` and the create payload in `GalleryProperties.test.tsx`, the selection payload in `GalleryMenu.test.tsx`.
 
 The controller needs no change. The field does not reach pages: the pickers store only `src`.
 
@@ -88,22 +88,21 @@ The controller needs no change. The field does not reach pages: the pickers stor
 
 - `GalleryMenu` puts only `src` and `name` in `selectedImagePayload`, so `alt` and `title` open empty when editing. Saving them untouched keeps the stored values.
 - Creating an image calls `router.refresh()`, which gives `PuckWrapper` a new `page` and overwrites unsaved edits.
-- MongoDB caps a document at 16 MB. Files above about 12 MB pass the 14 MB check and fail in `createImage`.
-- Replacing the file keeps the id, so browsers and the optimizer keep the old image (`immutable`).
+- A replaced image takes up to a minute to appear on the site.
+- SVGs uploaded by old versions are still served, but `next/image` refuses to optimize them: use `unoptimized` when `mimeType` is `image/svg+xml`.
 - `isValidImageUrl` accepts only `http(s)` URLs with an image extension, so the file row is empty when editing a gallery image.
 - Gallery picks look like dynamic fields: `FieldImages` treats any string as one (edit opens the dynamic modal), `FieldCollectionImages` shows previews only when an item starts with `http`.
 - After a create, the file row keeps the previous file although `src` was cleared.
-- `getImageById` returns an object with empty fields for an unknown id. An id that is not an ObjectId throws, and the route answers 500.
-- `getImages` reads `data` from Mongo and drops it in the mapping. `GalleryMenu` fetches twice on the first mount and after each save.
+- `GalleryMenu` fetches twice on the first mount and after each save.
 - There is no delete: `deleteButton` in the constants is unused. The drag and drop text has no handler behind it.
 
 ## Tests
 
 | File | Mocks |
 |---|---|
-| `standalone.test.ts` | `connectDB` and `./standalone.schemas` (`find`, `create`, `findById`); documents from `makeDoc` |
-| `controllers/images/images.test.ts` | `@/core/models/images` and `imageSchema.safeParse` |
+| `standalone.test.ts` | `connectDB` and `./standalone.schemas` as chained queries that resolve on `lean` |
+| `controllers/images/images.test.ts` | `@/core/models/images`; the schemas are the real ones |
 | `GalleryProperties.test.tsx` | controllers, store, HeroUI, fields; `uploadFile()` replaces `global.FileReader` |
 | `GalleryMenu.test.tsx` | `getImages`, store, `usePuck`, atoms |
 
-No tests yet: `route.ts`, `FieldImages`, `FieldCollectionImages`, `ImagesSearchModal`, `urlUtils`. `fields.test.tsx` mocks both image fields.
+No tests yet: `FieldImages`, `FieldCollectionImages`, `ImagesSearchModal`, `urlUtils`. `fields.test.tsx` mocks both image fields.

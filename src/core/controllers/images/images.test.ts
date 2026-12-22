@@ -12,29 +12,18 @@ vi.mock('@/core/models/images', () => ({
     updateImage: vi.fn(),
 }))
 
-vi.mock('@/core/models/images/images.schemas', () => ({
-    imageSchema: {
-        safeParse: vi.fn(),
-    },
-}))
-
 import {
     getImages as getImagesModel,
     getImageById as getImageByIdModel,
     createImage as createImageModel,
     updateImage as updateImageModel,
 } from '@/core/models/images'
-import { imageSchema } from '@/core/models/images/images.schemas'
 
 const mockImageModels = {
     getImages: vi.mocked(getImagesModel),
     getImageById: vi.mocked(getImageByIdModel),
     createImage: vi.mocked(createImageModel),
     updateImage: vi.mocked(updateImageModel),
-}
-
-const mockSchema = {
-    imageSchema: vi.mocked(imageSchema),
 }
 
 describe('Controllers: Images', () => {
@@ -53,11 +42,6 @@ describe('Controllers: Images', () => {
     beforeEach(() => {
         vi.mocked(isAdmin).mockResolvedValue(true)
         vi.clearAllMocks()
-
-        mockSchema.imageSchema.safeParse.mockReturnValue({
-            success: true,
-            data: mockImage,
-        })
     })
 
     describe('getImages', () => {
@@ -107,17 +91,17 @@ describe('Controllers: Images', () => {
             })
         })
 
-        it('should return success response even when image is undefined', async () => {
-            mockImageModels.getImageById.mockResolvedValue(undefined as any)
+        it.each(['123', { $ne: null } as unknown as string])(
+            'should return not found for %s without an image',
+            async id => {
+                mockImageModels.getImageById.mockResolvedValue(null)
 
-            const result = await getImageById('123')
-
-            expect(result).toEqual({
-                status: 'success',
-                message: 'Imagem carregada com sucesso',
-                payload: undefined,
-            })
-        })
+                expect(await getImageById(id)).toEqual({
+                    status: 'error',
+                    error: imageErrors.imageNotFound,
+                })
+            },
+        )
     })
 
     describe('createImage', () => {
@@ -138,11 +122,6 @@ describe('Controllers: Images', () => {
         })
 
         it('should return error response when image data is invalid', async () => {
-            mockSchema.imageSchema.safeParse.mockReturnValue({
-                success: false,
-                error: {} as any,
-            })
-
             const result = await createImage(mockImage)
 
             expect(result).toEqual({
@@ -182,7 +161,7 @@ describe('Controllers: Images', () => {
                 src: '/api/images/123',
             }
 
-            const result = await updateImage(imageWithoutId)
+            const result = await updateImage(imageWithoutId as never)
 
             expect(result).toEqual({
                 status: 'error',
@@ -191,16 +170,20 @@ describe('Controllers: Images', () => {
         })
 
         it('should return error response when image data is invalid', async () => {
-            mockSchema.imageSchema.safeParse.mockReturnValue({
-                success: false,
-                error: {} as any,
-            })
-
-            const result = await updateImage(mockImage)
+            const result = await updateImage({ ...mockImage, name: '' })
 
             expect(result).toEqual({
                 status: 'error',
                 error: imageErrors.imageNotValid,
+            })
+        })
+
+        it('should return not found when the image does not exist', async () => {
+            mockImageModels.updateImage.mockResolvedValue(null)
+
+            expect(await updateImage(mockImage)).toEqual({
+                status: 'error',
+                error: imageErrors.imageNotFound,
             })
         })
 

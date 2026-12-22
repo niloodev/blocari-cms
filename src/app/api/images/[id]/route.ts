@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
  * Como é uma rota same-origin, o next/image consegue otimizá-la normalmente.
  */
 export async function GET(
-    _request: Request,
+    request: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
     const { id } = await params
@@ -16,12 +16,28 @@ export async function GET(
         return new NextResponse('Imagem não encontrada', { status: 404 })
     }
 
-    const buffer = Buffer.from(image.data, 'base64')
+    const etag = `"${id}-${image.version}"`
+    const headers = {
+        'ETag': etag,
+        // O endereço não muda quando a imagem é trocada na galeria, então o
+        // cache é curto e revalidado pelo ETag.
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=86400',
+        'X-Content-Type-Options': 'nosniff',
+        // Imagens antigas podem ser SVG: abertas direto, não executam nada.
+        'Content-Security-Policy':
+            "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    }
 
-    return new NextResponse(new Uint8Array(buffer), {
+    if (request.headers.get('if-none-match')?.includes(etag))
+        return new NextResponse(null, { status: 304, headers })
+
+    return new NextResponse(new Uint8Array(Buffer.from(image.data, 'base64')), {
         headers: {
-            'Content-Type': image.mimeType,
-            'Cache-Control': 'public, max-age=31536000, immutable',
+            ...headers,
+            // O tipo gravado por versões antigas veio do cliente.
+            'Content-Type': /^image\/[a-z0-9.+-]+$/.test(image.mimeType)
+                ? image.mimeType
+                : 'application/octet-stream',
         },
     })
 }

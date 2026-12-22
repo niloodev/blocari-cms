@@ -6,7 +6,7 @@ import {
     useEffect,
 } from 'react'
 import { useEditor, useEditorRouter } from '@/modules/editor/store'
-import { IPage } from '@/core/models/pages'
+import { IPage, IPageSummary } from '@/core/models/pages'
 import { useSearchParams } from 'next/navigation'
 import { getPages } from '@/core/controllers/pages'
 import { usePuck } from '@measured/puck'
@@ -18,7 +18,7 @@ export function usePagesMenu() {
     const searchParams = useSearchParams()
     const stringParams = searchParams.toString()
     const [isLoading, setIsLoading] = useState(false)
-    const [data, setData] = useState<IPage[]>([])
+    const [data, setData] = useState<IPageSummary[]>([])
     const [search, setSearch] = useState<string>('')
 
     const [debouncedSearch, setDebouncedSearch] = useState(search)

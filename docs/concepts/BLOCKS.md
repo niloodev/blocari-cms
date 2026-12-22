@@ -1,9 +1,9 @@
 ---
 paths:
-  - "src/sets/**"
-  - "src/shared/tools/setupComponent/**"
-  - "src/shared/tools/setupSets/**"
-  - "src/shared/components/atoms/NextLink/**"
+    - 'src/sets/**'
+    - 'src/shared/tools/setupComponent/**'
+    - 'src/shared/tools/setupSets/**'
+    - 'src/shared/components/atoms/NextLink/**'
 ---
 
 # Blocks
@@ -26,17 +26,17 @@ Field types and validators: `FIELDS.md`. Tokens and styling surfaces: `docs/DESI
 
 All in `src/sets/generic/components`. "Saved name" is the `type` in the database.
 
-| Saved name | Label | Purpose | Zones |
-|---|---|---|---|
-| `wrapper` | Wrapper | centers content, max width | `wrapper-zone` |
-| `flex` | Flex | row or column layout | `flex-zone` |
-| `typography` | Tipografia | text with a chosen tag and size | none |
-| `hero` | Hero (Boas-vindas) | opening section with parallax | `hero-actions` |
-| `sectionHeader` | Cabeçalho de Seção | eyebrow, `h2` and subtitle | none |
-| `featureCard` | Cartão de Funcionalidade | icon, title, text, accent color | none |
-| `button` | Botão | link styled as a button | none |
-| `badge` | Selo (Badge) | small label; the only `inline` block | none |
-| `blockShowcase` | Animação de Blocos | animated logo with caption | none |
+| Saved name      | Label                    | Purpose                              | Zones          |
+| --------------- | ------------------------ | ------------------------------------ | -------------- |
+| `wrapper`       | Wrapper                  | centers content, max width           | `wrapper-zone` |
+| `flex`          | Flex                     | row or column layout                 | `flex-zone`    |
+| `typography`    | Tipografia               | text with a chosen tag and size      | none           |
+| `hero`          | Hero (Boas-vindas)       | opening section with parallax        | `hero-actions` |
+| `sectionHeader` | Cabeçalho de Seção       | eyebrow, `h2` and subtitle           | none           |
+| `featureCard`   | Cartão de Funcionalidade | icon, title, text, accent color      | none           |
+| `button`        | Botão                    | link styled as a button              | none           |
+| `badge`         | Selo (Badge)             | small label; the only `inline` block | none           |
+| `blockShowcase` | Animação de Blocos       | animated logo with caption           | none           |
 
 ## Implementation
 
@@ -48,13 +48,13 @@ All in `src/sets/generic/components`. "Saved name" is the `type` in the database
 
 What a block receives in `puck`:
 
-| | Editor | Public page |
-|---|---|---|
-| `isEditing` | `true` | `undefined` |
-| `dragRef` | function if `inline`, else `null` | `undefined` |
-| Extra `div` around the block | yes, unless `inline` | no |
-| `defaultProps` merged | yes | no |
-| Unknown `type` | "No configuration for" message | nothing |
+|                              | Editor                            | Public page |
+| ---------------------------- | --------------------------------- | ----------- |
+| `isEditing`                  | `true`                            | `undefined` |
+| `dragRef`                    | function if `inline`, else `null` | `undefined` |
+| Extra `div` around the block | yes, unless `inline`              | no          |
+| `defaultProps` merged        | yes                               | no          |
+| Unknown `type`               | "No configuration for" message    | nothing     |
 
 ## Recipe
 
@@ -88,10 +88,8 @@ export function Callout({
 
 - **`inline`:** use it when the block must be the direct child of its parent's layout (a flex item, percentage width) or sit beside text. Otherwise drop `inline` and `dragRef`; Puck's `div` handles dragging.
 - **`DropZone`:** it renders a `div`, so layout goes in its `style` (`Flex.tsx`). `allow` and `disallow` take saved names. Two zones in one block need different names.
-
-New set: create `src/sets/<name>/components/`, `components/index.ts` and `index.ts` like `generic`, then in `src/sets/index.ts` add `import * as <name>Set from './<name>'` and list it in `setupSets`. The set key is not saved and the editor does not show it: blocks from all sets appear in one list.
-
-New prop on an existing block: add field, default and an in-component fallback. Pages saved before it do not have the prop.
+- **New set:** create `src/sets/<name>/components/`, `components/index.ts` and `index.ts` like `generic`, then in `src/sets/index.ts` add `import * as <name>Set from './<name>'` and list it in `setupSets`. The set key is not saved and the editor does not show it: blocks from all sets appear in one list.
+- **New prop on an existing block:** add field, default and an in-component fallback. Pages saved before it do not have the prop.
 
 ## Gotchas
 
@@ -106,3 +104,7 @@ New prop on an existing block: add field, default and an in-component fallback. 
 ## Tests
 
 - Covered: `setupComponent.test.ts`, `setupSets.test.tsx`, `NextLink.test.tsx`. No block has a test yet, and `**/sets/**` is excluded from coverage in `vitest.config.mts`.
+- In a block test, import `@/sets` before the block. `shared/tools`, the editor and `sets` import each other, and entering through a block fails with `fieldValidator is not a function`.
+- Public behavior: `render(<Render config={{ components: sets }} data={data} />)`, with children in `data.zones['callout-1:callout-zone']`. Cover missing props too.
+- jsdom lacks `IntersectionObserver` (any `whileInView` block) and `matchMedia` (full `<Puck>`): stub them with `vi.stubGlobal`.
+- `NextLink`: mock `usePuck` from `@measured/puck`; make it throw to get the public link.
