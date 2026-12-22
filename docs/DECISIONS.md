@@ -1,0 +1,18 @@
+# Decisions
+
+Every product or architecture decision, with its date and reason. To change one, add an entry that supersedes it; never delete history.
+
+| # | Date | Decision | Reason |
+|---|---|---|---|
+| 1 | 2026-06-14 | Puck as the visual editor, pinned to 0.18.3 with `patch-package` | theme with HeroUI tokens, export `DropZoneProps`, `validator` on fields; upgrading means redoing the patch |
+| 2 | 2026-06-14 | Images stored as base64 in MongoDB and served by `/api/images/[id]` | self-hosting with a single service |
+| 3 | 2026-06-14 | Two modes through `TYPE` and `typeSwitcher` | keep the editor independent from the storage |
+| 4 | 2026-12-22 | Agent harness size M plus path-scoped concept docs, from tadpole-kit | one app with several distinct areas |
+| 5 | 2026-12-22 | Agent docs in English; UI, JSDoc and replies in Brazilian Portuguese | matches what the repo already did |
+| 6 | 2026-12-22 | npm scripts are the single entry point | no extra tool; the same commands run in CI and pre-commit |
+| 7 | 2026-12-22 | Keep the `feature:` commit type | existing convention |
+| 8 | 2026-12-22 | Single admin with credentials from env and a signed session cookie | enough for self-hosting; no new dependency |
+| 9 | 2026-12-22 | `api` mode fails explicitly instead of returning fake data | there is no backend contract to implement |
+| 10 | 2026-12-22 | Uploads limited to 10 MB of raster images; SVG refused | MongoDB caps a document at 16 MB; SVG can carry scripts |
+| 11 | 2026-12-22 | External image hosts are an allowlist, HTTPS only | the image optimizer fetches whatever it is given |
+| 12 | 2026-12-22 | Only `db/seed.gz` is versioned | a real backup must never reach a public repository |
