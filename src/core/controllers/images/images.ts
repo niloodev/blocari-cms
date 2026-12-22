@@ -1,5 +1,7 @@
 'use server'
 
+import { isAdmin } from '@/core/services/auth'
+import { authErrors } from '@/core/controllers/auth/auth.errors'
 import { imageSchema } from '@/core/models/images/images.schemas'
 import { IImageController } from './images.types'
 import {
@@ -11,6 +13,8 @@ import {
 import { imageErrors } from './images.errors'
 
 export const getImages: IImageController['getImages'] = async () => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     const images = await getImagesModel()
 
     return {
@@ -21,6 +25,8 @@ export const getImages: IImageController['getImages'] = async () => {
 }
 
 export const getImageById: IImageController['getImageById'] = async id => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!id) return { status: 'error', error: imageErrors.idIsRequired }
 
     const image = await getImageByIdModel(id)
@@ -32,6 +38,8 @@ export const getImageById: IImageController['getImageById'] = async id => {
 }
 
 export const createImage: IImageController['createImage'] = async image => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!imageSchema.safeParse(image).success)
         return { status: 'error', error: imageErrors.imageNotValid }
 
@@ -46,6 +54,8 @@ export const createImage: IImageController['createImage'] = async image => {
 }
 
 export const updateImage: IImageController['updateImage'] = async image => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!image._id) return { status: 'error', error: imageErrors.idIsRequired }
     if (!imageSchema.safeParse(image).success)
         return { status: 'error', error: imageErrors.imageNotValid }

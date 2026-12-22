@@ -1,5 +1,7 @@
 'use server'
 
+import { isAdmin } from '@/core/services/auth'
+import { authErrors } from '@/core/controllers/auth/auth.errors'
 import { pageSchema } from '@/core/models/pages/pages.schemas'
 import { IPageController } from './pages.types'
 import {
@@ -17,6 +19,8 @@ export const getPages: IPageController['getPages'] = async (
     isDynamic,
     title,
 ) => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     const pages = await getPagesModel(isDynamic, title)
 
     return {
@@ -27,6 +31,8 @@ export const getPages: IPageController['getPages'] = async (
 }
 
 export const getPageBySlug: IPageController['getPageBySlug'] = async slug => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!slug) return { status: 'error', error: pageErrors.slugIsRequired }
 
     const page = await getPageBySlugModel(slug)
@@ -38,6 +44,8 @@ export const getPageBySlug: IPageController['getPageBySlug'] = async slug => {
 }
 
 export const getPageById: IPageController['getPageById'] = async id => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!id) return { status: 'error', error: pageErrors.idIsRequired }
 
     const page = await getPageByIdModel(id)
@@ -49,6 +57,8 @@ export const getPageById: IPageController['getPageById'] = async id => {
 }
 
 export const createPage: IPageController['createPage'] = async page => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!pageSchema.safeParse(page).success)
         return { status: 'error', error: pageErrors.pageNotValid }
 
@@ -68,6 +78,8 @@ export const createPage: IPageController['createPage'] = async page => {
 }
 
 export const updatePage: IPageController['updatePage'] = async page => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!page._id) return { status: 'error', error: pageErrors.idIsRequired }
     if (!pageSchema.safeParse(page).success)
         return { status: 'error', error: pageErrors.pageNotValid }
@@ -89,6 +101,8 @@ export const updatePage: IPageController['updatePage'] = async page => {
 }
 
 export const deletePage: IPageController['deletePage'] = async id => {
+    if (!(await isAdmin()))
+        return { status: 'error', error: authErrors.unauthorized }
     if (!id) return { status: 'error', error: pageErrors.idIsRequired }
 
     const deletedPage = await deletePageModel(id)

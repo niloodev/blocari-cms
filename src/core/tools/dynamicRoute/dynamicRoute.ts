@@ -1,4 +1,4 @@
-import { getPages, getPageBySlug } from '@/core/controllers/pages'
+import { getPages, getPageBySlug } from '@/core/models/pages'
 import {
     extractDynamicParams,
     processValueRecursively,
@@ -22,12 +22,7 @@ import { Data } from '@measured/puck'
 export const verifySlug = async (
     requestedSlug: string,
 ): Promise<VerifySlugResponse | null> => {
-    const dynamicPagesResponse = await getPages(true)
-    if (dynamicPagesResponse.status === 'error') {
-        return null
-    }
-
-    const dynamicPages = dynamicPagesResponse.payload
+    const dynamicPages = await getPages(true)
 
     for (const dynamicPage of dynamicPages) {
         const dynamicParams = extractDynamicParams(
@@ -45,13 +40,10 @@ export const verifySlug = async (
         }
     }
 
-    const staticPageResponse = await getPageBySlug(requestedSlug)
-    if (
-        staticPageResponse.status === 'success' &&
-        staticPageResponse.payload?._id
-    ) {
+    const staticPage = await getPageBySlug(requestedSlug)
+    if (staticPage?._id) {
         return {
-            page: staticPageResponse.payload,
+            page: staticPage,
             dynamicParams: null,
             dynamicAdaptor: '' as keyof typeof adapters,
         }

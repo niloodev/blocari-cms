@@ -1,3 +1,4 @@
+import { isAdmin } from '@/core/services/auth'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
     getPages,
@@ -18,6 +19,8 @@ import {
 import { pageErrors } from './pages.errors'
 import { IPage, IPageResponse } from '@/core/models/pages'
 import { Data } from '@measured/puck'
+
+vi.mock('@/core/services/auth', () => ({ isAdmin: vi.fn() }))
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
@@ -53,6 +56,7 @@ const mockPageInput: IPage = {
 
 describe('Controllers: Pages', () => {
     beforeEach(() => {
+        vi.mocked(isAdmin).mockResolvedValue(true)
         vi.clearAllMocks()
     })
 

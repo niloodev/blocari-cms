@@ -1,4 +1,5 @@
 import { IPage } from '@/core/models/pages'
+import { AuthError } from '../auth/auth.types'
 import { BaseError, BaseResponse } from '../controllers.types'
 import { pageErrors } from './pages.errors'
 
@@ -6,7 +7,7 @@ type PageErrorsValues = (typeof pageErrors)[keyof typeof pageErrors]
 
 export type IPageControllerResponse<T> =
     | BaseResponse<T>
-    | BaseError<PageErrorsValues>
+    | BaseError<PageErrorsValues | AuthError>
 
 export interface IPageController {
     getPages: (

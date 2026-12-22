@@ -7,6 +7,7 @@ vi.mock('@/modules/editor/components/molecules', () => ({
     ViewportButtons: vi.fn(),
     PublishButton: vi.fn(),
     DynamicRouteHelper: vi.fn(),
+    LogoutButton: () => <button>Sair</button>,
 }))
 
 vi.mock('@/core/components/molecules', () => ({
@@ -17,7 +18,7 @@ describe('Organisms: Header', () => {
     it('should render correctly', () => {
         render(<Header />)
 
-        expect(screen.getByText('Voltar')).toBeInTheDocument()
+        expect(screen.getByText('Sair')).toBeInTheDocument()
     })
 
     it('should render height correctly', () => {

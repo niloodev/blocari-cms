@@ -2,6 +2,9 @@ import { AdminProviders } from '@/core/providers'
 import { Metadata } from 'next'
 import '@/core/assets/admin.global.css'
 
+// A sessão é lida a cada requisição: nada do admin pode sair pré-renderizado.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
     title: {
         default: 'Blocari CMS',

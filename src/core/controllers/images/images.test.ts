@@ -1,6 +1,9 @@
+import { isAdmin } from '@/core/services/auth'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { getImages, getImageById, createImage, updateImage } from './images'
 import { imageErrors } from './images.errors'
+
+vi.mock('@/core/services/auth', () => ({ isAdmin: vi.fn() }))
 
 vi.mock('@/core/models/images', () => ({
     getImages: vi.fn(),
@@ -48,6 +51,7 @@ describe('Controllers: Images', () => {
     }
 
     beforeEach(() => {
+        vi.mocked(isAdmin).mockResolvedValue(true)
         vi.clearAllMocks()
 
         mockSchema.imageSchema.safeParse.mockReturnValue({
