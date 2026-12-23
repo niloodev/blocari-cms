@@ -4,6 +4,7 @@ export interface ImageButtonProps {
         src: string
         width: number
         height: number
+        unoptimized?: boolean
     }
     selected?: boolean
     onPress?: () => void

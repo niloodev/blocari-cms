@@ -21,9 +21,9 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 |---|---|---|
 | What it is | our UI for a type Puck already has | a type Puck does not know |
 | Types | `text`, `number`, `select`, `radio`, `array`, `object` | `color`, `images`, `collection-images`, `dynamic-adaptor`, `adaptor` |
-| How Puck gets it | plugin override in `editor.config.tsx` | `setupFields` rewrites it to `{ type: 'custom', render, label }` |
+| How Puck gets it | plugin override in `editor.config.tsx` | `setupFields` rewrites it to `{ ...field, type: 'custom', render }` |
 | Needs `setupFields` | no | yes |
-| Field config that arrives | all of it (`options`, `validator`, `arrayFields`) | `label` only |
+| Field config that arrives | all of it (`options`, `validator`, `arrayFields`) | all of it |
 | Inside `array` / `object` | yes | no |
 
 - Never put a custom type in `fieldTypes`: Puck calls its own default for `field.type` before the override, so an unknown type throws.
@@ -52,12 +52,13 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 
 | Field | Value |
 |---|---|
-| `text`, `color`, `radio`, `select` | string |
+| `text`, `color`, `radio` | string |
+| `select` | the option's own value: string, number or boolean |
 | `number` | number, integers only (`maximumFractionDigits: 0`) |
 | `images` | `src` string (`/api/images/<id>`), `<FIELD>` placeholder, or `null` |
 | `collection-images` | comma-separated `src` list, one `<FIELD>` placeholder, or `null` |
 | `dynamic-adaptor`, `adaptor` | key in `src/adapters`; `''` means a static route |
-| `array` | items; `id` is added by "add" and by reordering |
+| `array` | items; `id` is added by the first change |
 | `object` | plain object, merged one key at a time |
 
 **Dynamic values** (placeholder syntax and replacement: `docs/concepts/PAGES.md`)
@@ -65,7 +66,7 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 - `useAdaptor` reads `root.props.dynamicAdaptor` from Puck -> `{ hasDynamicAdapter, currentAdapter, mappedFields }`. Without an adapter, none of the dynamic UI shows.
 - Text: `DynamicRouteHelper` (header) -> drag a `DraggableField` -> `FieldText` appends `<ID>`. Accepts `string`, `number` and `boolean` only. The `DndContext` is in `EditorPage.client.tsx`.
 - Images: `DynamicFieldsModal` returns `<ID>`. `fieldType="single"` lists scalars, `"array"` lists arrays.
-- `ImagesSearchModal`: `getImages()` -> filter by name in the browser -> `single` selects on click, `multiple` needs "Confirmar".
+- `ImagesSearchModal`: when opened, `getImages()` -> filter by name in the browser -> `single` selects on click, `multiple` needs "Confirmar".
 - `DynamicRouteHelper` uses its own `CustomModal` because it must stay open, without a backdrop, while the user drags.
 
 ## Recipe
@@ -81,28 +82,21 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 
 1. Create `fields/FieldX/` as above.
 2. In `fields.tsx`, add the name to the `CustomFields<[...]>` tuple and the renderer to `customFields`. `ExtendedField` picks up the type from there.
-3. If it needs `validator`, `options` or any other config, forward it in `setupFields` first: today only `label` gets through.
+3. Read `validator`, `options` or any other config from `field`: `setupFields` forwards all of it.
 4. Declare the block's fields with `setupFields<Props>({...})`, not a bare `Fields<Props>` object (`Flex.fields.ts` does the latter and can only use native types). Example: `accent` in `FeatureCard.fields.ts`.
 5. Add tests as above, plus one in `setupFields.test.ts` if you changed what it forwards.
 
 ## Gotchas
 
-- Validators on custom fields never run: `setupFields` drops them. This affects `dynamicAdaptor` and `opengraphImage` in `rootFields`. `color` still uses its built-in hex check.
-- `color` always shows the label "Cor": the registry does not pass `field.label`.
-- A `select` validator always receives `undefined`: the registry passes `selectedKeys`, not `value`.
-- `select` emits strings, even when the option value is a number or boolean.
 - `textarea` and `external` have no override: Puck's own UI at the top level, nothing at all inside `array` or `object`.
-- `FieldImages` treats any string as dynamic, so a gallery image shows as "Campo: ..." and its edit button opens the wrong modal, or none on a static page.
-- `FieldCollectionImages` previews only `http` URLs; gallery images (`/api/images/...`) show as "Campo dinâmico".
-- `FieldText` builds its drop id from its value: one drop fills every visible text field with the same value, such as all the empty ones.
 - `FieldArray` has its own `DndContext`, so adapter fields cannot be dropped on text inside an array.
-- `FieldArray` ignores `min`, `max`, `defaultItemProps` and `getItemSummary`. Items without an `id` get a new one on every change and lose focus and open state: put an `id` in default items.
+- `FieldArray` ignores `min`, `max`, `defaultItemProps` and `getItemSummary`. Items without an `id` get one that is saved on the first change.
+- A placeholder is told from an address by `isPlaceholder` (`fields.utils.ts`): only `<FIELD>` is dynamic.
 - `FieldAdaptors` displays the first adapter when empty but does not store it until the user picks one.
-- Each image field loads the whole gallery list on mount, and again whenever its modal opens or closes.
 
 ## Tests
 
 - Next to each unit; run `npm run test:run -- src/modules/editor/fields src/shared/tools`. `fields.test.tsx` mocks every `FieldX` and checks only the registry wiring.
-- No tests yet: `FieldImages`, `FieldCollectionImages`, `FieldDynamicRoute`, `FieldRadio`, `FieldObject`, and the three modals.
+- No tests yet: `FieldDynamicRoute`, `FieldRadio`, `FieldObject`, `DynamicFieldsModal` and `DynamicRouteHelper`.
 - Mocks in use: `@/adapters` with a getter (`FieldAdaptors.test.tsx`), `@dnd-kit/core` for `useDroppable` and `useDndMonitor` (`FieldText.test.tsx`), `usePuck` (`useAdaptor.test.ts`), `./subcomponents` and `uuid` (`FieldArray.test.tsx`).
-- For fields that open `ImagesSearchModal`, mock `getImages` from `@/core/controllers/images`: it is called on mount, even with the modal closed.
+- For fields that open `ImagesSearchModal`, mock `getImages` from `@/core/controllers/images`: it is called when the modal opens.

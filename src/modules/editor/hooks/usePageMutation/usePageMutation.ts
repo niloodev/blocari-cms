@@ -66,27 +66,33 @@ export function usePageMutation({ mutationType }: UsePageMutationProps) {
 
     const mutate = useCallback(
         async ({ id, data }: MutateProps) => {
-            const root = data.root as Data['root'] & {
-                props: IPage
-            }
+            const root = data.root as
+                | (Data['root'] & { props: IPage })
+                | undefined
 
             const payload: IPage = {
                 _id: id,
-                title: root.props?.title || '',
-                slug: root.props?.slug || '',
-                dynamicAdaptor: root.props?.dynamicAdaptor || '',
+                title: root?.props?.title || '',
+                slug: root?.props?.slug || '',
+                dynamicAdaptor: root?.props?.dynamicAdaptor || '',
                 content: data,
-                description: root.props?.description || '',
-                canonical: root.props?.canonical || '',
-                opengraphImage: root.props?.opengraphImage || '',
+                description: root?.props?.description || '',
+                canonical: root?.props?.canonical || '',
+                opengraphImage: root?.props?.opengraphImage || '',
             } as IPage
 
-            if (!pageSchema?.safeParse(payload).success) {
-                const error = pageSchema?.safeParse(payload).error?.issues[0]
+            // Excluir só precisa do id: uma página inválida também sai.
+            const parsed =
+                mutationType === 'delete'
+                    ? undefined
+                    : pageSchema.safeParse(payload)
+
+            if (parsed && !parsed.success) {
+                const error = parsed.error.issues[0]
 
                 addToast({
                     title: `Há problemas com os seus campos`,
-                    description: error?.message,
+                    description: error.message,
                     color: 'warning',
                 })
 
@@ -108,7 +114,7 @@ export function usePageMutation({ mutationType }: UsePageMutationProps) {
                 return page
             } catch (error) {
                 addToast({
-                    title: 'Erro ao criar ou atualizar página',
+                    title: 'Erro ao salvar página',
                     description: (error as Error)?.message,
                     color: 'danger',
                 })

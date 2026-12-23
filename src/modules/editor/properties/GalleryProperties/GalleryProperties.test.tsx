@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { GalleryProperties } from '.'
 import { createImage, updateImage } from '@/core/controllers/images'
 import { imageErrors } from '@/core/controllers/images/images.errors'
 import { addToast } from '@/shared/libs/heroui'
-import { isValidImageUrl, extractFileNameFromUrl } from '@/core/tools'
 
 vi.mock('@/core/controllers/images', () => ({
     createImage: vi.fn(),
@@ -36,15 +35,6 @@ vi.mock('@/shared/libs/heroui', () => ({
             {children}
         </button>
     ),
-}))
-
-vi.mock('@/core/tools', () => ({
-    isValidImageUrl: vi.fn(),
-    extractFileNameFromUrl: vi.fn(),
-}))
-
-vi.mock('next/navigation', () => ({
-    useRouter: () => ({ refresh: vi.fn() }),
 }))
 
 vi.mock('next/image', () => ({
@@ -139,8 +129,6 @@ vi.mock('@/modules/editor/store', () => ({
 const mockCreateImage = vi.mocked(createImage)
 const mockUpdateImage = vi.mocked(updateImage)
 const mockAddToast = vi.mocked(addToast)
-const mockIsValidImageUrl = vi.mocked(isValidImageUrl)
-const mockExtractFileNameFromUrl = vi.mocked(extractFileNameFromUrl)
 
 // Simula a leitura de um arquivo como data URL (base64).
 const uploadFile = (dataUrl = 'data:image/jpeg;base64,QUJD') => {
@@ -159,8 +147,6 @@ const uploadFile = (dataUrl = 'data:image/jpeg;base64,QUJD') => {
 describe('Properties: GalleryProperties', () => {
     beforeEach(() => {
         vi.clearAllMocks()
-        mockIsValidImageUrl.mockReturnValue(true)
-        mockExtractFileNameFromUrl.mockReturnValue('test.jpg')
         Object.assign(mockSharedMenuData, {
             selectedImageId: null,
             selectedImagePayload: null,
@@ -300,6 +286,40 @@ describe('Properties: GalleryProperties', () => {
             expect(screen.getByTestId('preview-image')).toHaveAttribute(
                 'src',
                 '/api/images/1',
+            )
+        })
+
+        it('should keep the texts and return to the saved file', () => {
+            mockSharedMenuData.selectedImagePayload.alt = 'Descrição'
+            mockSharedMenuData.selectedImagePayload.version = '7'
+            render(<GalleryProperties />)
+            const preview = () =>
+                screen.getByTestId('preview-image').getAttribute('src')
+
+            expect(screen.getByTestId('alt-input')).toHaveValue('Descrição')
+            expect(preview()).toBe('/api/images/1?v=7')
+
+            act(() => void uploadFile('data:image/png;base64,QUJD'))
+            expect(preview()).toBe('data:image/png;base64,QUJD')
+
+            fireEvent.change(screen.getByTestId('files-input'), {
+                target: { files: [] },
+            })
+            expect(preview()).toBe('/api/images/1?v=7')
+        })
+
+        it('should not reload the list when saving fails', async () => {
+            mockUpdateImage.mockResolvedValue({
+                status: 'error',
+                error: imageErrors.imageNotFound,
+            })
+            render(<GalleryProperties />)
+            fireEvent.click(screen.getByTestId('submit-button'))
+
+            await waitFor(() => expect(mockAddToast).toHaveBeenCalled())
+            expect(mockSetSharedMenuData).not.toHaveBeenCalledWith(
+                'selectedImageTrigger',
+                true,
             )
         })
 

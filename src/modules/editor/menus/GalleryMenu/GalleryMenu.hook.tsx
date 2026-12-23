@@ -1,41 +1,49 @@
 import { useCallback, useState, useEffect } from 'react'
 import { useEditor } from '@/modules/editor/store'
-import { IImage } from '@/core/models/images'
+import { IImageResponse } from '@/core/models/images'
 import { getImages } from '@/core/controllers/images'
 import { usePuck } from '@measured/puck'
-import { IImageControllerResponse } from '@/core/controllers/images/images.types'
+import { addToast } from '@/shared/libs/heroui'
 
 export function useGalleryMenu() {
     const { sharedMenuData, setSharedMenuData } = useEditor()
     const { dispatch } = usePuck()
     const [isLoading, setIsLoading] = useState(false)
-    const [data, setData] = useState<IImage[]>([])
+    const [data, setData] = useState<IImageResponse[]>([])
 
     useEffect(() => {
         setSharedMenuData('selectedImageId', null)
         setSharedMenuData('selectedImagePayload', null)
     }, [setSharedMenuData])
 
-    useEffect(() => {
+    const loadImages = useCallback(async () => {
         setIsLoading(true)
+        try {
+            const result = await getImages()
+            if (result.status === 'error') throw new Error(result.error)
+            setData(result.payload)
+        } catch (error) {
+            addToast({
+                title: 'Erro ao carregar imagens',
+                description: (error as Error).message,
+                color: 'danger',
+            })
+        } finally {
+            setIsLoading(false)
+        }
+    }, [])
+
+    useEffect(() => {
+        loadImages()
+    }, [loadImages])
+
+    // GalleryProperties liga o gatilho depois de salvar.
+    const shouldReload = sharedMenuData.selectedImageTrigger
+    useEffect(() => {
+        if (!shouldReload) return
         setSharedMenuData('selectedImageTrigger', false)
-        getImages()
-            .then((res: IImageControllerResponse<IImage[]>) => {
-                if (res.status === 'error') {
-                    // Tratar erro sem lançar exceção
-                    console.error('Erro ao carregar imagens:', res.error)
-                    setData([])
-                    return
-                }
-                setData(res.payload || [])
-            })
-            .catch(error => {
-                // Tratar erro de rede ou outros erros
-                console.error('Erro ao carregar imagens:', error)
-                setData([])
-            })
-            .finally(() => setIsLoading(false))
-    }, [sharedMenuData.selectedImageTrigger, setSharedMenuData])
+        loadImages()
+    }, [shouldReload, setSharedMenuData, loadImages])
 
     const handleSelectImage = useCallback(
         (imageId = '') => {
@@ -48,16 +56,11 @@ export function useGalleryMenu() {
                     },
                 },
             })
-            if (imageId) {
-                setSharedMenuData('selectedImageId', imageId)
-                setSharedMenuData('selectedImagePayload', {
-                    src: data.find(image => image._id === imageId)?.src,
-                    name: data.find(image => image._id === imageId)?.name,
-                })
-            } else {
-                setSharedMenuData('selectedImageId', null)
-                setSharedMenuData('selectedImagePayload', null)
-            }
+            setSharedMenuData('selectedImageId', imageId || null)
+            setSharedMenuData(
+                'selectedImagePayload',
+                data.find(image => image._id === imageId) ?? null,
+            )
         },
         [setSharedMenuData, data, dispatch],
     )

@@ -38,7 +38,7 @@ export function FieldArray({ field, value, onChange }: FieldArrayProps) {
                                 key={props.id as string}
                                 field={field}
                                 index={index}
-                                value={value[index]}
+                                value={props}
                                 id={props.id as string}
                                 handleRemove={handleRemove}
                                 handleFieldChange={handleFieldChange}

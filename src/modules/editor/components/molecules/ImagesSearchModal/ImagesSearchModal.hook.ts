@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useMemo } from 'react'
 import { getImages } from '@/core/controllers/images'
-import { IImage } from '@/core/models/images'
+import { IImageResponse } from '@/core/models/images'
 import {
     ImagesSearchModalHookProps,
     FilteredImage,
@@ -12,23 +12,24 @@ export function useImagesSearchModal({
     isOpen,
     mode,
 }: ImagesSearchModalHookProps) {
-    const [images, setImages] = useState<IImage[]>([])
+    const [images, setImages] = useState<IImageResponse[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [searchTerm, setSearchTerm] = useState('')
     const [selectedImages, setSelectedImages] = useState<string[]>([])
 
     useEffect(() => {
+        if (!isOpen) return
+
         const fetchImages = async () => {
             setIsLoading(true)
             try {
                 const result = await getImages()
-                if (result.status === 'success') {
-                    setImages(result.payload)
-                }
-            } catch {
+                if (result.status === 'error') throw new Error(result.error)
+                setImages(result.payload)
+            } catch (error) {
                 addToast({
                     title: 'Erro ao carregar imagens',
-                    description: 'Tente novamente mais tarde',
+                    description: (error as Error).message,
                     color: 'danger',
                 })
             } finally {
@@ -48,13 +49,13 @@ export function useImagesSearchModal({
 
     const filteredImages = useMemo(() => {
         if (!searchTerm.trim()) {
-            return images.map((image: IImage) => ({
+            return images.map(image => ({
                 ...image,
                 isVisible: true,
             }))
         }
 
-        return images.map((image: IImage) => ({
+        return images.map(image => ({
             ...image,
             isVisible: image.name
                 .toLowerCase()

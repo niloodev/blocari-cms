@@ -6,11 +6,20 @@ import { pageErrors } from '@/core/controllers/pages/pages.errors'
 
 type StoredPage = IPageDocument & { _id: Types.ObjectId }
 
+/**
+ * As primeiras versões gravavam `content` como texto. Essas páginas abrem
+ * vazias, mas com os dados que têm, para poderem ser editadas ou excluídas.
+ */
+const readContent = ({ title, slug, content }: StoredPage) =>
+    typeof content === 'object'
+        ? content
+        : { root: { props: { title, slug } }, content: [], zones: {} }
+
 const toResponse = (page: StoredPage): IPageResponse => ({
     _id: page._id.toString(),
     title: page.title,
     slug: page.slug,
-    content: page.content,
+    content: readContent(page),
     dynamicAdaptor: page.dynamicAdaptor,
     description: page.description,
     canonical: page.canonical,

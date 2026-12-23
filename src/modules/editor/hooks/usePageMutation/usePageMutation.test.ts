@@ -39,6 +39,9 @@ vi.mock('@/core/models/pages/pages.schemas', async importOriginal => {
 
 beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(pageSchema.safeParse).mockReturnValue({
+        success: true,
+    } as ReturnType<typeof pageSchema.safeParse>)
 
     vi.mocked(useEditor).mockReturnValue({
         setPublishedData: vi.fn(),
@@ -251,7 +254,8 @@ describe('Hooks: usePageMutation', () => {
     it('should call addToast with error when schema validation fails', async () => {
         vi.mocked(pageSchema.safeParse).mockReturnValue({
             success: false,
-        } as ReturnType<typeof pageSchema.safeParse>)
+            error: { issues: [{ message: 'Slug inválido' }] },
+        } as unknown as ReturnType<typeof pageSchema.safeParse>)
 
         const { result } = renderHook(() =>
             usePageMutation({ mutationType: 'create' }),
@@ -266,6 +270,26 @@ describe('Hooks: usePageMutation', () => {
         })
 
         await waitFor(() => expect(addToast).toHaveBeenCalled())
+        expect(createPage).not.toHaveBeenCalled()
+    })
+
+    it('should delete a page that is no longer valid', async () => {
+        vi.mocked(pageSchema.safeParse).mockReturnValue({
+            success: false,
+        } as ReturnType<typeof pageSchema.safeParse>)
+
+        const { result } = renderHook(() =>
+            usePageMutation({ mutationType: 'delete' }),
+        )
+        // Páginas de versões antigas podem ter o conteúdo em outro formato.
+        await act(() =>
+            result.current.mutate({
+                id: '1',
+                data: 'Home' as unknown as Data,
+            }),
+        )
+
+        expect(deletePage).toHaveBeenCalledWith('1')
     })
 
     it('should call addToast with error when createPage fails', async () => {

@@ -19,7 +19,8 @@ export function GalleryProperties() {
         currentFiles,
         createConstants,
         editConstants,
-        previewUrl,
+        preview,
+        errors,
     } = useGalleryProperties()
 
     return (
@@ -29,10 +30,10 @@ export function GalleryProperties() {
             </PropertyTitle>
             <PropertyContainer>
                 <div className="flex justify-center items-center min-h-[150px] bg-content2 rounded-[8px] border-2 border-dashed border-content3">
-                    {previewUrl ? (
+                    {preview ? (
                         <Image
-                            src={previewUrl}
-                            alt="Preview"
+                            {...preview}
+                            alt="Prévia da imagem"
                             width={150}
                             height={150}
                             className="object-cover rounded-[8px] w-full"
@@ -100,11 +101,15 @@ export function GalleryProperties() {
                     }
                     onValueChange={value => form.setValue('title', value)}
                 />
-                {form.formState.errors.src && (
-                    <div className="text-danger text-xs mt-1 mx-5">
-                        {form.formState.errors.src.message}
-                    </div>
-                )}
+                {errors.map(message => (
+                    <p
+                        key={message}
+                        role="alert"
+                        className="text-danger text-xs mt-1 mx-5"
+                    >
+                        {message}
+                    </p>
+                ))}
                 <div className="flex gap-2 mt-4">
                     <Button
                         type="submit"

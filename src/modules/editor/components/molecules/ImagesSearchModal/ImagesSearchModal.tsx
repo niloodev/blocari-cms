@@ -14,6 +14,7 @@ import { Search, Check } from 'lucide-react'
 import { ImagesSearchModalProps } from './ImagesSearchModal.types'
 import { useImagesSearchModal } from './ImagesSearchModal.hook'
 import { FilteredImage } from './ImagesSearchModal.types'
+import { imagePreview } from '@/modules/editor/tools/imagePreview'
 import { ImageButton } from '@/modules/editor/components/atoms'
 
 export function ImagesSearchModal({
@@ -100,7 +101,7 @@ export function ImagesSearchModal({
                                     >
                                         <ImageButton
                                             image={{
-                                                src: image.src,
+                                                ...imagePreview(image),
                                                 width: 100,
                                                 height: 100,
                                             }}

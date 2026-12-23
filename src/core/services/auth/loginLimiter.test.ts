@@ -1,7 +1,7 @@
 import {
     LOGIN_WINDOW_MS,
     MAX_FAILURES_PER_CLIENT,
-    MAX_FAILURES_TOTAL,
+    MAX_TRACKED_CLIENTS,
 } from './auth.constants'
 
 const load = async () => {
@@ -21,11 +21,11 @@ describe('Services: loginLimiter', () => {
         expect(isLoginBlocked('a', LOGIN_WINDOW_MS)).toBe(false)
     })
 
-    it('should block everyone when failures come from many clients', async () => {
+    it('should not lock the admin out when others fail', async () => {
         const { isLoginBlocked, recordLoginFailure } = await load()
-        for (let i = 0; i < MAX_FAILURES_TOTAL; i++)
+        for (let i = 0; i <= MAX_TRACKED_CLIENTS; i++)
             recordLoginFailure(`ip-${i}`, 0)
-        expect(isLoginBlocked('novo', 0)).toBe(true)
+        expect(isLoginBlocked('admin', 0)).toBe(false)
     })
 
     it('should forget failures after a successful login', async () => {

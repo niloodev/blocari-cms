@@ -9,12 +9,16 @@ import { useEditor, useEditorRouter } from '@/modules/editor/store'
 import { IPage, IPageSummary } from '@/core/models/pages'
 import { useSearchParams } from 'next/navigation'
 import { getPages } from '@/core/controllers/pages'
+import { usePageDraft } from '@/modules/editor/hooks'
 import { usePuck } from '@measured/puck'
 
 export function usePagesMenu() {
     const { push } = useEditorRouter()
     const { dispatch } = usePuck()
     const { publishedData } = useEditor()
+    const { hasUnsavedChanges } = usePageDraft()
+    // Página escolhida enquanto há rascunho; '' é a página nova.
+    const [pendingPageId, setPendingPageId] = useState<string | null>(null)
     const searchParams = useSearchParams()
     const stringParams = searchParams.toString()
     const [isLoading, setIsLoading] = useState(false)
@@ -26,7 +30,7 @@ export function usePagesMenu() {
     useEffect(() => {
         const handler = setTimeout(() => {
             setDebouncedSearch(search)
-        }, 1000)
+        }, 400)
 
         return () => {
             clearTimeout(handler)
@@ -44,26 +48,36 @@ export function usePagesMenu() {
     )
 
     useEffect(() => {
+        // Uma resposta atrasada não pode substituir a de uma busca mais nova.
+        let isCurrent = true
         setIsLoading(true)
         getPages(undefined, debouncedSearch)
             .then(res => {
-                if (res.status == 'error') {
-                    setData(() => {
-                        throw new Error(res.error)
-                    })
-                    return
-                }
+                if (!isCurrent) return
+                if (res.status == 'error') throw new Error(res.error)
                 setData(res.payload)
             })
-            .finally(() => setIsLoading(false))
+            .catch(error => {
+                if (!isCurrent) return
+                // Lançar dentro do estado leva o erro ao error boundary.
+                setData(() => {
+                    throw error
+                })
+            })
+            .finally(() => {
+                if (isCurrent) setIsLoading(false)
+            })
+        return () => {
+            isCurrent = false
+        }
     }, [
         stringParams,
         publishedData?.content?.root?.props?.title,
         debouncedSearch,
     ])
 
-    const handleSelectPage = useCallback(
-        (pageId = '') => {
+    const goToPage = useCallback(
+        (pageId: string) => {
             startTransition(() => {
                 setOptimisticPublishedData(pageId)
                 dispatch({
@@ -79,10 +93,27 @@ export function usePagesMenu() {
         [push, setOptimisticPublishedData, dispatch],
     )
 
+    const handleSelectPage = useCallback(
+        (pageId = '') => {
+            if (hasUnsavedChanges) setPendingPageId(pageId)
+            else goToPage(pageId)
+        },
+        [goToPage, hasUnsavedChanges],
+    )
+
+    const handleDiscardDraft = useCallback(() => {
+        if (pendingPageId === null) return
+        setPendingPageId(null)
+        goToPage(pendingPageId)
+    }, [goToPage, pendingPageId])
+
     return {
         pages: data,
         pageId: optimisticPublishedData?._id,
         handleSelectPage,
+        isConfirmingDiscard: pendingPageId !== null,
+        handleDiscardDraft,
+        handleKeepDraft: () => setPendingPageId(null),
         isLoading,
         search,
         setSearch,

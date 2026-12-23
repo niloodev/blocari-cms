@@ -1,4 +1,4 @@
-import { IImage } from '@/core/models/images'
+import { IImageResponse } from '@/core/models/images'
 
 export interface ImagesSearchModalProps {
     isOpen: boolean
@@ -15,6 +15,6 @@ export interface ImagesSearchModalHookProps {
     mode: 'single' | 'multiple'
 }
 
-export interface FilteredImage extends IImage {
+export interface FilteredImage extends IImageResponse {
     isVisible: boolean
 }

@@ -12,7 +12,7 @@ export function FieldText({
     onValueChange,
     ...props
 }: FieldTextProps) {
-    const { isOver, setNodeRef, dndIsOver, error } = useFieldText({
+    const { isOver, setNodeRef, error } = useFieldText({
         value,
         onValueChange,
         validator,
@@ -22,7 +22,7 @@ export function FieldText({
         <PropertyContainer label={label}>
             <div
                 ref={setNodeRef}
-                className={`relative ${isOver || dndIsOver ? 'ring-2 ring-blue-500' : ''}`}
+                className={`relative ${isOver ? 'ring-2 ring-blue-500' : ''}`}
             >
                 <Input
                     {...props}
@@ -32,7 +32,7 @@ export function FieldText({
                     type="text"
                     isInvalid={error?.valid === false}
                     errorMessage={error?.message}
-                    className={isOver || dndIsOver ? 'border-blue-500' : ''}
+                    className={isOver ? 'border-blue-500' : ''}
                 />
             </div>
         </PropertyContainer>

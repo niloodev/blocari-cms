@@ -203,22 +203,25 @@ describe('Menus: GalleryMenu', () => {
             })
         })
 
-        it('should set selectedImageTrigger to false on mount', async () => {
+        it('should fetch once, and again when an image is saved', async () => {
             mockGetImages.mockResolvedValue({
                 status: 'success',
                 message: 'Imagens carregadas com sucesso',
-                payload: [],
+                payload: mockImages,
             })
 
-            render(<GalleryMenu />)
+            const { rerender } = render(<GalleryMenu />)
+            await screen.findByTestId('image-button-Image 1')
+            expect(mockGetImages).toHaveBeenCalledTimes(1)
 
-            // Aguardar que o componente principal seja carregado
-            await waitFor(() => {
+            mockSharedMenuData.selectedImageTrigger = true
+            rerender(<GalleryMenu key="2" />)
+            await waitFor(() =>
                 expect(mockSetSharedMenuData).toHaveBeenCalledWith(
                     'selectedImageTrigger',
                     false,
-                )
-            })
+                ),
+            )
         })
     })
 
@@ -483,10 +486,7 @@ describe('Menus: GalleryMenu', () => {
                 )
                 expect(mockSetSharedMenuData).toHaveBeenCalledWith(
                     'selectedImagePayload',
-                    {
-                        src: 'https://example.com/image2.jpg',
-                        name: 'Image 2',
-                    },
+                    mockImages[1],
                 )
             })
         })
@@ -702,10 +702,7 @@ describe('Menus: GalleryMenu', () => {
             await waitFor(() => {
                 expect(mockSetSharedMenuData).toHaveBeenCalledWith(
                     'selectedImagePayload',
-                    {
-                        src: 'https://example.com/image1.jpg',
-                        name: 'Image 1',
-                    },
+                    mockImages[0],
                 )
             })
         })

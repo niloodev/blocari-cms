@@ -5,11 +5,16 @@ import { Data, usePuck } from '@measured/puck'
 import { EditorStore } from '@/modules/editor/store/editorSlice/editorSlice.types'
 import { useEditor, useEditorRouter } from '@/modules/editor/store'
 import { getPages } from '@/core/controllers/pages'
+import { usePageDraft } from '@/modules/editor/hooks'
 
 vi.mock('@measured/puck', () => ({
     ...vi.importActual('@measured/puck'),
     DropZone: () => <></>,
     usePuck: vi.fn(),
+}))
+
+vi.mock('@/modules/editor/hooks', () => ({
+    usePageDraft: vi.fn(() => ({ hasUnsavedChanges: false })),
 }))
 
 vi.mock('@/modules/editor/components/atoms', () => ({
@@ -127,6 +132,27 @@ describe('Menus: PagesMenu', async () => {
         })
 
         expect(push).toHaveBeenCalledWith('/admin/editor')
+    })
+
+    it('should ask before leaving a page with unsaved changes', async () => {
+        const { push } = useEditorRouter()
+        vi.mocked(usePageDraft).mockReturnValue({
+            isDraft: true,
+            hasUnsavedChanges: true,
+        })
+        render(<PagesMenu />)
+
+        fireEvent.click(await screen.findByLabelText('Test 2'))
+        expect(push).not.toHaveBeenCalled()
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Descartar e sair' }),
+        )
+        expect(push).toHaveBeenCalledWith('/admin/editor?id=2')
+        vi.mocked(usePageDraft).mockReturnValue({
+            isDraft: false,
+            hasUnsavedChanges: false,
+        })
     })
 
     it('should call handleSelectPage when page selected', async () => {

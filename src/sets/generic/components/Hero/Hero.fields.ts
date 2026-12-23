@@ -34,5 +34,5 @@ export const defaultProps: HeroProps = setupDefaultFields<HeroProps>({
     title: 'Construa e edite páginas',
     highlight: 'visualmente, em blocos.',
     subtitle:
-        'O Blocari é um CMS de código aberto, feito com Next e o editor visual Puck. Monte páginas arrastando blocos — sem escrever uma linha de código.',
+        'O Blocari é um CMS de código aberto, feito com Next e o editor visual Puck. Monte páginas arrastando blocos, sem escrever uma linha de código.',
 })

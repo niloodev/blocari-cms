@@ -6,6 +6,7 @@ import {
     AddButton,
 } from '@/modules/editor/components/atoms'
 import { useGalleryMenu } from './GalleryMenu.hook'
+import { imagePreview } from '@/modules/editor/tools/imagePreview'
 import { motion } from 'motion/react'
 import { Spinner } from '@/shared/libs/heroui'
 
@@ -41,7 +42,7 @@ export function GalleryMenu() {
                             <ImageButton
                                 name={image.name}
                                 image={{
-                                    src: image.src,
+                                    ...imagePreview(image),
                                     width: 150,
                                     height: 150,
                                 }}

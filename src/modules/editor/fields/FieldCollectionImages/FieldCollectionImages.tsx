@@ -9,6 +9,7 @@ import {
     DynamicFieldsModal,
     ImagesSearchModal,
 } from '@/modules/editor/components/molecules'
+import { isPlaceholder } from '../fields.utils'
 import Image from 'next/image'
 
 export function FieldCollectionImages({
@@ -30,11 +31,8 @@ export function FieldCollectionImages({
         mappedFields,
     } = useFieldCollectionImages({ onValueChange })
 
-    const isDynamicField = value && value.startsWith('<') && value.endsWith('>')
-    const isImageArray =
-        value &&
-        value.split(',').length > 0 &&
-        value.split(',').some(url => url.trim().startsWith('http'))
+    const isDynamicField = isPlaceholder(value)
+    const images = value && !isDynamicField ? value.split(',') : []
 
     return (
         <>
@@ -70,16 +68,14 @@ export function FieldCollectionImages({
                                     <p className="text-sm font-medium text-foreground-800 truncate">
                                         {isDynamicField
                                             ? `Campo: ${value}`
-                                            : isImageArray
-                                              ? `${(value as string).split(',').length} image${(value as string).split(',').length !== 1 ? 'ns' : 'm'} selecionada${(value as string).split(',').length !== 1 ? 's' : ''}`
-                                              : 'Campo dinâmico'}
+                                            : images.length === 1
+                                              ? '1 imagem selecionada'
+                                              : `${images.length} imagens selecionadas`}
                                     </p>
                                     <p className="text-xs text-foreground-500 truncate">
                                         {isDynamicField
                                             ? `ID: ${value}`
-                                            : isImageArray
-                                              ? `${(value as string).split(',').join(', ')}`
-                                              : ''}
+                                            : images.join(', ')}
                                     </p>
                                 </div>
                                 <div className="flex gap-1">
@@ -123,40 +119,33 @@ export function FieldCollectionImages({
                                 </div>
                             </div>
 
-                            {isImageArray && (
+                            {images.length > 0 && (
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-                                    {(value as string)
-                                        .split(',')
-                                        .slice(0, 8)
-                                        .map((image, index) => (
-                                            <div
-                                                key={index}
-                                                className="relative aspect-square bg-default-100 rounded-lg overflow-hidden"
-                                            >
-                                                <Image
-                                                    src={image}
-                                                    alt="Preview Image"
-                                                    className="w-full h-full object-cover"
-                                                    width={100}
-                                                    height={100}
-                                                    unoptimized={
-                                                        !image.startsWith('/')
-                                                    }
-                                                />
-                                                {(value as string).split(',')
-                                                    .length > 8 &&
-                                                    index === 7 && (
-                                                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                                            <span className="text-white text-xs font-medium">
-                                                                +
-                                                                {(
-                                                                    value as string
-                                                                ).length - 8}
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                            </div>
-                                        ))}
+                                    {images.slice(0, 8).map((image, index) => (
+                                        <div
+                                            key={index}
+                                            className="relative aspect-square bg-default-100 rounded-lg overflow-hidden"
+                                        >
+                                            <Image
+                                                src={image}
+                                                alt=""
+                                                className="w-full h-full object-cover"
+                                                width={100}
+                                                height={100}
+                                                unoptimized={
+                                                    !image.startsWith('/')
+                                                }
+                                            />
+                                            {images.length > 8 &&
+                                                index === 7 && (
+                                                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                                        <span className="text-white text-xs font-medium">
+                                                            +{images.length - 8}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                        </div>
+                                    ))}
                                 </div>
                             )}
                         </div>

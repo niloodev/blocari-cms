@@ -99,6 +99,17 @@ describe('Standalone: Pages', () => {
         })
     })
 
+    it('should open a page whose content is text, from the first versions', async () => {
+        vi.mocked(pagesModel.findById).mockReturnValue(
+            query({ ...stored, content: 'Home' }),
+        )
+        expect((await pageModels.getPageById(id))?.content).toEqual({
+            root: { props: { title: page.title, slug: page.slug } },
+            content: [],
+            zones: {},
+        })
+    })
+
     describe('createPage', () => {
         it('should store only the known fields', async () => {
             vi.mocked(pagesModel.create).mockResolvedValue(stored as never)

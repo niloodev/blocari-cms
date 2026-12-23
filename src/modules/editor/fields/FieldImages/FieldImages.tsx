@@ -3,6 +3,8 @@
 import { PropertyContainer } from '@/modules/editor/components/atoms'
 import { Button, Tooltip } from '@/shared/libs/heroui'
 import { ImagePlus, Edit, X, Database } from 'lucide-react'
+import Image from 'next/image'
+import { isPlaceholder } from '../fields.utils'
 import { FieldImagesProps } from './FieldImages.types'
 import { useFieldImages } from './FieldImages.hook'
 import {
@@ -29,7 +31,10 @@ export function FieldImages({
         mappedFields,
     } = useFieldImages({ onValueChange })
 
-    const isDynamicField = typeof value === 'string'
+    const isDynamicField = isPlaceholder(value)
+
+    const image =
+        typeof value === 'string' ? { src: value, name: 'Imagem' } : value
 
     return (
         <>
@@ -61,16 +66,26 @@ export function FieldImages({
                     ) : (
                         <div className="space-y-2">
                             <div className="flex items-center gap-2 p-3 bg-content2 rounded-lg">
+                                {!isDynamicField && image && (
+                                    <Image
+                                        src={image.src}
+                                        alt=""
+                                        width={40}
+                                        height={40}
+                                        className="w-10 h-10 object-cover rounded-md"
+                                        unoptimized={!image.src.startsWith('/')}
+                                    />
+                                )}
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium text-foreground-800 truncate">
                                         {isDynamicField
                                             ? `Campo: ${value}`
-                                            : (value as { name: string }).name}
+                                            : image?.name}
                                     </p>
                                     <p className="text-xs text-foreground-500 truncate">
                                         {isDynamicField
                                             ? `ID: ${value}`
-                                            : (value as { src: string }).src}
+                                            : image?.src}
                                     </p>
                                 </div>
                                 <div className="flex gap-1">

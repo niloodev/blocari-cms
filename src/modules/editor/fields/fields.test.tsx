@@ -359,6 +359,34 @@ describe('Fields', () => {
             expect(onChange).toHaveBeenCalledWith('opt2')
         })
 
+        it('should give back the original value of a select option', () => {
+            const SelectField = fieldTypes?.select
+            if (!SelectField) throw new Error('SelectField not found')
+            const onChange = vi.fn()
+
+            render(
+                <SelectField
+                    field={{
+                        type: 'select',
+                        options: [
+                            { label: 'Um', value: 1 },
+                            { label: 'Dois', value: 2 },
+                        ],
+                    }}
+                    value={1}
+                    onChange={onChange}
+                    name="test"
+                >
+                    <div />
+                </SelectField>,
+            )
+            fireEvent.change(screen.getByTestId('select-input'), {
+                target: { value: '2' },
+            })
+
+            expect(onChange).toHaveBeenCalledWith(2)
+        })
+
         it('should render radio field correctly', () => {
             const RadioField = fieldTypes?.radio
             if (!RadioField) throw new Error('RadioField not found')

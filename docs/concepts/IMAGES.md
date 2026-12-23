@@ -3,7 +3,7 @@ paths:
   - "src/core/models/images/**"
   - "src/core/controllers/images/**"
   - "src/core/tools/base64Utils/**"
-  - "src/core/tools/urlUtils/**"
+  - "src/modules/editor/tools/imagePreview/**"
   - "src/app/api/images/**"
   - "src/modules/editor/menus/GalleryMenu/**"
   - "src/modules/editor/properties/GalleryProperties/**"
@@ -27,7 +27,7 @@ Concept: images uploaded in the editor, stored as base64 in MongoDB and served b
 - Pages store the path string. Changing the `/api/images/<id>` format breaks stored content.
 - The type comes from the first bytes (`detectImageType`), never from the data URL or the file name. JPEG, PNG, WebP, AVIF and GIF only.
 - `MAX_IMAGE_SIZE_MB` (`images.constants.ts`) and `bodySizeLimit` (`next.config.ts`) move together: base64 adds about 33%.
-- The address of an image never changes, so its cache must stay short. Previews in the editor append `?v=<version>`; never store that suffix in a page.
+- The address of an image never changes, so its cache must stay short. Previews in the editor go through `imagePreview` (`modules/editor/tools`), which appends `?v=<version>`; never store that suffix in a page.
 
 ## Implementation
 
@@ -55,8 +55,8 @@ FieldFiles (File[]) -> handleFilesChange: size check, FileReader.readAsDataURL
 | Key | Written by | Meaning |
 |---|---|---|
 | `selectedImageId` | `GalleryMenu`, `GalleryProperties` | `null` = create mode, id = edit mode |
-| `selectedImagePayload` | same | values that fill the form |
-| `selectedImageTrigger` | `GalleryProperties` sets `true` after submit, `GalleryMenu` resets it | reloads the list |
+| `selectedImagePayload` | same | the whole `IImageResponse`, which fills the form |
+| `selectedImageTrigger` | `GalleryProperties` sets `true` after a successful save, `GalleryMenu` resets it | reloads the list |
 
 **Picking an image for a prop**
 
@@ -77,23 +77,16 @@ Add a metadata field to the image, for example `credit`. Copy how `alt` travels.
 3. `src/core/models/images/standalone/standalone.ts`: `toResponse`, the `create({...})` input and the `$set` of `updateImage`.
 4. `GalleryProperties.schema.ts`: `galleryFormSchema`, or the resolver strips it.
 5. `GalleryProperties.constants.ts`: label and placeholder in `BaseConstants`, `CREATE` and `EDIT`.
-6. `GalleryProperties.hook.tsx`: `defaultValues`, both `form.reset` calls and the payload set after `updateImage`.
+6. `GalleryProperties.hook.tsx`: `defaultValues` and both `form.reset` calls.
 7. `GalleryProperties.tsx`: a `FieldText` like the one for `alt`.
-8. `GalleryMenu.hook.tsx`: `selectedImagePayload` in `handleSelectImage`.
-9. Tests: `stored` and `response` in `standalone.test.ts`, `labelToKey` and the create payload in `GalleryProperties.test.tsx`, the selection payload in `GalleryMenu.test.tsx`.
+8. Tests: `stored` and `response` in `standalone.test.ts`, `labelToKey` and the create payload in `GalleryProperties.test.tsx`.
 
 The controller needs no change. The field does not reach pages: the pickers store only `src`.
 
 ## Gotchas
 
-- `GalleryMenu` puts only `src` and `name` in `selectedImagePayload`, so `alt` and `title` open empty when editing. Saving them untouched keeps the stored values.
-- Creating an image calls `router.refresh()`, which gives `PuckWrapper` a new `page` and overwrites unsaved edits.
 - A replaced image takes up to a minute to appear on the site.
-- SVGs uploaded by old versions are still served, but `next/image` refuses to optimize them: use `unoptimized` when `mimeType` is `image/svg+xml`.
-- `isValidImageUrl` accepts only `http(s)` URLs with an image extension, so the file row is empty when editing a gallery image.
-- Gallery picks look like dynamic fields: `FieldImages` treats any string as one (edit opens the dynamic modal), `FieldCollectionImages` shows previews only when an item starts with `http`.
-- After a create, the file row keeps the previous file although `src` was cleared.
-- `GalleryMenu` fetches twice on the first mount and after each save.
+- SVGs uploaded by old versions are still served, but `next/image` refuses to optimize them: `imagePreview` marks them `unoptimized`. The pages menu has only the path of the OG image, so an SVG there shows no thumbnail.
 - There is no delete: `deleteButton` in the constants is unused. The drag and drop text has no handler behind it.
 
 ## Tests
@@ -105,4 +98,4 @@ The controller needs no change. The field does not reach pages: the pickers stor
 | `GalleryProperties.test.tsx` | controllers, store, HeroUI, fields; `uploadFile()` replaces `global.FileReader` |
 | `GalleryMenu.test.tsx` | `getImages`, store, `usePuck`, atoms |
 
-No tests yet: `FieldImages`, `FieldCollectionImages`, `ImagesSearchModal`, `urlUtils`. `fields.test.tsx` mocks both image fields.
+`fields.test.tsx` mocks both image fields; each has its own test.

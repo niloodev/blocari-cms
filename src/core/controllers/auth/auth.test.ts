@@ -40,7 +40,7 @@ describe('Controllers: auth', () => {
     it('should start a session with valid credentials', async () => {
         await login(null, form('admin', 'senha'))
         expect(service.startSession).toHaveBeenCalled()
-        expect(service.clearLoginFailures).toHaveBeenCalledWith('1.1.1.1')
+        expect(service.clearLoginFailures).toHaveBeenCalledWith('2.2.2.2')
         expect(redirect).toHaveBeenCalledWith('/admin/editor')
     })
 
@@ -49,7 +49,7 @@ describe('Controllers: auth', () => {
         expect(await login(null, form('admin', 'errada'))).toEqual({
             error: authErrors.invalidCredentials,
         })
-        expect(service.recordLoginFailure).toHaveBeenCalledWith('1.1.1.1')
+        expect(service.recordLoginFailure).toHaveBeenCalledWith('2.2.2.2')
         expect(service.startSession).not.toHaveBeenCalled()
     })
 

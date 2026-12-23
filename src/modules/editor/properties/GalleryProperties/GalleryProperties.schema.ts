@@ -1,12 +1,11 @@
 import { z } from 'zod'
+import { imageFields } from '@/core/models/images/images.schemas'
 
 export const galleryFormSchema = z.object({
-    name: z.string().nonempty('Nome da imagem é obrigatório'),
+    ...imageFields,
     // src pode ser um data URL (base64, no upload) ou um caminho servido pelo
-    // próprio CMS (ex: /api/images/<id>, na edição) — por isso não usamos .url().
+    // próprio CMS (ex: /api/images/<id>, na edição) (por isso não usamos .url()).
     src: z.string().nonempty('Imagem é obrigatória'),
-    alt: z.string().optional(),
-    title: z.string().optional(),
 })
 
 export type GalleryFormData = z.infer<typeof galleryFormSchema>

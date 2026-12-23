@@ -22,11 +22,12 @@ export function setupFields<T extends DefaultComponentProps>(
     Object.keys(fields).forEach(key => {
         if (customFields?.[fields[key]!.type as keyof typeof customFields]) {
             fields_[key] = {
+                // Rótulo, validator e o que mais o campo definir seguem junto.
+                ...fields[key],
                 type: 'custom',
                 render: customFields[
                     fields[key]!.type as keyof typeof customFields
                 ] as unknown as CustomField['render'],
-                label: fields[key]?.label,
             }
         } else {
             fields_[key] = fields[key] as Field

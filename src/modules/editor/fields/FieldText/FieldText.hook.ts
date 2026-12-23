@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useId } from 'react'
 import { useDroppable, useDndMonitor } from '@dnd-kit/core'
 import { FieldTextProps } from './FieldText.types'
 
@@ -16,15 +17,18 @@ export function useFieldText({
 }: FieldTextProps) {
     const error = validator?.(value)
 
-    const { setNodeRef, isOver: dndIsOver } = useDroppable({
-        id: `field-text-drop-zone-${value ?? 'empty'}`,
+    // Pelo valor, dois campos iguais (ou vazios) receberiam o mesmo item.
+    const dropId = `field-text-drop-zone-${useId()}`
+
+    const { setNodeRef, isOver } = useDroppable({
+        id: dropId,
     })
 
     useDndMonitor({
         onDragEnd: event => {
             const { active, over } = event
 
-            if (over?.id === `field-text-drop-zone-${value ?? 'empty'}`) {
+            if (over?.id === dropId) {
                 const item = active.data.current
                 if (item && isAcceptedDropItem(item)) {
                     const placeholder = `<${item.id}>`
@@ -36,9 +40,8 @@ export function useFieldText({
     })
 
     return {
-        isOver: false,
+        isOver,
         setNodeRef,
-        dndIsOver,
         error,
     }
 }

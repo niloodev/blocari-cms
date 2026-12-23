@@ -28,8 +28,10 @@ export const login = async (
     const config = getAuthConfig()
     if (!config) return { error: authErrors.notConfigured }
 
+    // O último endereço é o que o proxy mais próximo viu; os anteriores quem
+    // chama pode escrever.
     const client =
-        (await headers()).get('x-forwarded-for')?.split(',')[0].trim() ??
+        (await headers()).get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
         'desconhecido'
     if (isLoginBlocked(client)) return { error: authErrors.tooManyAttempts }
 

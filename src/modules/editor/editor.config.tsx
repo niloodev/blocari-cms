@@ -8,6 +8,7 @@ import {
 import { ViewportStyledInjection } from '@/modules/editor/components/molecules'
 import { fieldTypes } from '@/modules/editor/fields'
 
+import { rootDefaultProps } from '@/modules/editor/editor.defaults'
 import { sets } from '@/sets'
 import { IPage } from '@/core/models/pages'
 import { fieldValidator, setupFields } from '@/shared/tools'
@@ -75,15 +76,6 @@ export const rootFields = setupFields<Omit<IPage, 'content'>>({
         validator: fieldValidator(opengraphImageSchema),
     },
 })
-
-export const rootDefaultProps: Partial<Omit<IPage, 'content'>> = {
-    title: '',
-    slug: '',
-    dynamicAdaptor: '',
-    description: '',
-    canonical: '',
-    opengraphImage: '',
-}
 
 export const config: Config = {
     root: {

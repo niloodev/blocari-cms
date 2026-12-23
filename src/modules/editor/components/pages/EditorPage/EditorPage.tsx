@@ -20,8 +20,6 @@ export async function EditorPage({ id }: EditorPageProps) {
         redirect('/admin/editor')
     }
 
-    await new Promise(resolve => setTimeout(resolve, 500))
-
     return (
         <EditorStoreProvider
             initialState={{

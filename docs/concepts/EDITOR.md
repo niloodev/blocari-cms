@@ -28,7 +28,8 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 - `usePuck` only works under `PuckWrapper`, `useEditor` only under `EditorStoreProvider`. Both exist only in `EditorPage`.
 - The page id is `publishedData?._id`. It decides create or update in `PublishButton`; never read it from the URL to save.
 - Page changes go through `useEditorRouter` (`push`, `replace`): it raises `isLoading`, and only a new server render lowers it.
-- `initialPage` is replaced on every server render of the route, and each new object overwrites the draft. Never call `router.refresh()` or revalidate the editor route while a draft may exist.
+- `initialPage` is a new object on every server render of the route. `usePuckWrapper` loads it only when the page id changes; anything else that writes it into Puck would discard the draft.
+- Leaving a draft goes through `UnsavedChangesModal`: `usePageDraft` gives `hasUnsavedChanges`. A new way out of the page must ask first.
 - Set the menu's `menu` and `properties` to export names of `menus/index.ts` and `properties/index.ts`; `editor.types.ts` type-checks them.
 - `Menu.title` is unique: `MenuSelector` uses it as key and as the active test.
 - `Puck.Fields`, `Puck.Outline`, `Puck.Components` and `Puck.Preview` are used as parts; the default Puck layout is never rendered.
@@ -43,17 +44,17 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 **Load -> edit -> publish -> switch:**
 
 1. Load: `EditorPage` calls `getPageById(id)`. No id: blank page. Failure: redirect to `/admin/editor`.
-2. `EditorStoreProvider` writes `publishedData` and `isLoading: false` on each new `initialState`; `usePuckWrapper` dispatches `setData` with `page.content` or an empty page.
-3. Edit: only Puck `appState` changes. `usePageStatus` deep-compares it with `publishedData.content` (top-level empty keys ignored) to show Rascunho or Publicado.
-4. Publish: `PublishButton` -> `usePageMutation.mutate({ id, data })` -> `IPage` built from `root.props` + content -> `pageSchema` -> `createPage` or `updatePage` -> `setPublishedData(payload)` -> toast. Create also does `replace('/admin/editor?id=...')`.
-5. Switch: `PagesMenu` marks the target with `useOptimistic`, clears `itemSelector`, then `push`. `isLoading` covers `Preview` and the panels until step 2 runs for the new page. There is no unsaved-changes prompt.
+2. `EditorStoreProvider` writes `publishedData` and `isLoading: false` on each new `initialState`; when the page changed, `usePuckWrapper` starts a new Puck history with `page.content` or an empty page.
+3. Edit: only Puck `appState` changes. `usePageDraft` deep-compares it with `publishedData.content` (top-level empty keys ignored) to show Rascunho or Publicado.
+4. Publish: `PublishButton` -> `usePageMutation.mutate({ id, data })` -> `IPage` built from `root.props` + content -> `pageSchema` (skipped on delete) -> `createPage` or `updatePage` -> `setPublishedData(payload)` -> toast. Create also does `replace('/admin/editor?id=...')`.
+5. Switch: `PagesMenu` asks when there are unsaved changes, marks the target with `useOptimistic`, clears `itemSelector`, then `push`. `isLoading` covers `Preview` and the panels until step 2 runs for the new page.
 6. Delete: `DeletePageButton` -> `mutate` with the saved content -> `deletePage` -> `replace('/admin/editor')`.
 
 `selectedMenu` and `sharedMenuData` survive a page switch: the store instance is kept and only the fields in step 2 are reset.
 
 **Sidebars:** `MenusSidebar` renders `menus[selectedMenu.menu]`. `PropertiesSidebar` renders `ComponentsProperties` whenever a block is selected, otherwise `properties[selectedMenu.properties]`, otherwise nothing. Changing menu clears the selected block.
 
-**Gallery contract:** `GalleryMenu` writes `selectedImageId` and `selectedImagePayload` -> `GalleryProperties` reads them (no id means create mode) -> after saving sets `selectedImageTrigger: true` -> the menu refetches and sets it back to `false`.
+**Gallery contract:** `GalleryMenu` writes `selectedImageId` and `selectedImagePayload` -> `GalleryProperties` reads them (no id means create mode) -> after a successful save sets `selectedImageTrigger: true` -> the menu sets it back to `false` and refetches.
 
 **Adapter fields:** `useAdaptor` reads `root.props.dynamicAdaptor` -> `DynamicRouteHelper` lists draggable fields -> dropped on `FieldText`. `DndContext` here is the app's own, separate from Puck's drag and drop.
 
@@ -83,20 +84,16 @@ No runtime JS is patched: Puck ignores `validator`, our fields run it. `patches/
 
 ## Gotchas
 
-- Creating an image calls `router.refresh()` (`GalleryProperties.hook.tsx`): on a saved page the draft is lost. Stage 5 in the roadmap.
-- Publishing revalidates paths, so Next re-renders the editor route in the action response: edits made while the save is running are overwritten by the saved page.
-- `setData` merges shallowly: content stored without `zones` keeps the zones of the previous page.
-- Page switches are not in Puck's history and do not clear it: undo after a switch can restore the previous page's content under the current id.
+- `setData` merges shallowly: content without `zones` would keep the previous ones. Send the three keys.
+- `rootDefaultProps` lives in `editor.defaults.ts`: hooks that import `editor.config` create a cycle through the fields.
+- `history.setHistories([])` restores Puck's initial state; always pass one entry.
 - `setUi` is a shallow merge too: send the whole `viewports` object, as `useViewportButtons` does.
 - `Puck` reads `data` and `ui` only on mount; later changes need `dispatch`.
-- `GalleryMenu` omits `alt` and `title` from `selectedImagePayload`, so the edit form opens with them empty.
-- `GalleryMenu` fetches twice on mount and after each save, because its effect resets the trigger it depends on. Fetch errors show an empty list, not `GalleryMenuError`.
-- `EditorPage` waits a fixed 500 ms on every render.
 - `TypographyMenu` and `TypographyProperties` are mocks, commented out in `menus`. `clearSharedMenuData` has no caller.
 
 ## Tests
 
-- Next to each unit; `editor.test.tsx` covers the config. No test covers load, publish and switch together, nor `ImagesSearchModal`, `DynamicFieldsModal`, `DynamicRouteHelper` and `CustomDragOverlay`.
+- Next to each unit; `editor.test.tsx` covers the config. No test covers load, publish and switch together, nor `DynamicFieldsModal`, `DynamicRouteHelper` and `CustomDragOverlay`.
 - Mock `usePuck` from `@measured/puck` (`appState`, `dispatch: vi.fn()`) and `useEditor` / `useEditorRouter` from `@/modules/editor/store`; override per case with `vi.mocked(...)`. Example: `PropertiesSidebar.test.tsx`.
 - Mock controllers (`@/core/controllers/pages`, `images`) with the full envelope. For the store itself use `createEditorStore` with the real provider (`editorSlice.test.tsx`).
 - `Puck.*` parts need a stub in the mock: `Puck: { Preview: vi.fn() }`. Import the unit's `index` to test lazy loading and the error boundary.

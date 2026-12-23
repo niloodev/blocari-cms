@@ -29,7 +29,6 @@ export function FieldSelect({
                 isInvalid={error?.valid === false}
                 errorMessage={error?.message}
                 onSelectionChange={handleSelectionChange}
-                value={value}
             >
                 {item => <SelectItem key={item.value}>{item.label}</SelectItem>}
             </Select>

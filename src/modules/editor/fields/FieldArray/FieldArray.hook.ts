@@ -9,6 +9,8 @@ import { DragEndEvent } from '@dnd-kit/core'
 import { v4 as uuidv4 } from 'uuid'
 
 export const useFieldArray = ({ value, onChange }: FieldArrayProps) => {
+    // Toda mudança parte daqui, para o id gerado ser gravado na primeira edição.
+    // Se ele mudasse a cada tecla, o campo perderia o foco.
     const formattedValue = useMemo(
         () =>
             (value ?? []).map((item: FieldArrayValueItem) => ({
@@ -24,45 +26,35 @@ export const useFieldArray = ({ value, onChange }: FieldArrayProps) => {
     )
 
     const handleAdd = useCallback(() => {
-        const newItem = {
-            id: uuidv4(),
-        }
-        const prev_ = [...(value ?? [])]
-        prev_.push(newItem)
-        onChange(prev_)
-    }, [value, onChange])
+        onChange([...formattedValue, { id: uuidv4() }])
+    }, [formattedValue, onChange])
 
     const handleRemove = useCallback(
         (index: number) => {
-            const prev_ = [...(value ?? [])]
-            prev_.splice(index, 1)
-            onChange(prev_)
+            onChange(formattedValue.toSpliced(index, 1))
         },
-        [value, onChange],
+        [formattedValue, onChange],
     )
 
     const handleFieldChange = useCallback(
         ({ index, key, newValue, props }: FieldArrayHandleFieldChangeProps) => {
-            const oldValue_ = [...(value ?? [])]
-            const props_ = {
-                ...props,
-            }
-            props_[key] = newValue
-            oldValue_[index] = props_
-            onChange(oldValue_)
+            const items = [...formattedValue]
+            items[index] = { ...items[index], ...props, [key]: newValue }
+            onChange(items)
         },
-        [value, onChange],
+        [formattedValue, onChange],
     )
 
     const handleDragEnd = useCallback(
         (event: DragEndEvent) => {
             const { active, over } = event
-            if (active.id !== over?.id) {
+            // Soltar fora da lista não muda nada.
+            if (over && active.id !== over.id) {
                 const oldIndex = formattedValue.findIndex(
                     (item: FieldArrayValueItem) => item.id === active.id,
                 )
                 const newIndex = formattedValue.findIndex(
-                    (item: FieldArrayValueItem) => item.id === over?.id,
+                    (item: FieldArrayValueItem) => item.id === over.id,
                 )
                 const newItemsArray = arrayMove<FieldArrayValueItem>(
                     formattedValue,

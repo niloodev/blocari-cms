@@ -75,12 +75,12 @@ No adapter ships with the repo. The mock in `src/modules/editor/hooks/useAdaptor
 
 ## Gotchas
 
+- The first versions stored `content` as text; `readContent` in the model opens those pages empty, with their title and slug.
 - `updatedAt` is missing on pages saved before 2026-12-22; the sitemap omits the date.
 - Next compares two clocks to expire the ISR cache. On a machine whose clock jumps, such as WSL after sleep, a production build can keep an old page after a save: restart the server. Development mode has no such cache.
 - A dynamic page hides static siblings: with `/products/<ID>`, the static `/products/new` is never reached.
 - Any error in the adapter, including its source being down, renders a 404.
 - Changes in the adapter's source do not revalidate pages; they wait for the ISR window or a save.
-- A placeholder alone in a prop ignores a scalar format: `<PRICE:currency>` gives `1500`, `R: <PRICE:currency>` is formatted. The result is always a string, despite the comment in the code.
 - `canonical` is returned at the top level of the metadata, not in `alternates.canonical`, so Next does not emit the tag.
 - `generateMetadata` and `Page` each resolve the route: a static page costs four queries.
 - An empty or unknown `TYPE` makes `typeSwitcher` return `undefined` and the import of the models fails. Only an unset one falls back to `standalone`. It is read once, at module load.

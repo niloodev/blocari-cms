@@ -18,3 +18,7 @@ Every product or architecture decision, with its date and reason. To change one,
 | 12 | 2026-12-22 | Only `db/seed.gz` is versioned | a real backup must never reach a public repository |
 | 13 | 2026-12-22 | Image addresses stay fixed; the cache is one minute plus `ETag` | pages store the address, so a version inside it would freeze the old image |
 | 14 | 2026-12-22 | Fonts live in the repository | the build no longer depends on Google Fonts, which had changed its response and broke it |
+| 15 | 2026-12-22 | No total limit on login failures, only per client | a total limit lets any visitor lock the only admin out |
+| 16 | 2026-12-22 | Docker publishes the site on `127.0.0.1` by default (`NEXT_BIND`) | the port would answer without TLS next to the proxy |
+| 17 | 2026-12-22 | Node 24 in Docker, CI and `.nvmrc` | Node 20 reached its end of life in April 2026 |
+| 18 | 2026-12-22 | The editor store is read without selectors | `usePuck` re-renders the same components on every change anyway |

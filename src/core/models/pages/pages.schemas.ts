@@ -6,7 +6,7 @@ import { idSchema } from '../models.schemas'
 const normalSlugRegex =
     /^\/$|^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/
 
-/** Rotas do próprio CMS: uma página salva nelas nunca seria exibida. */
+/** Prefixos do próprio CMS, livres para rotas futuras dele. */
 const reservedSlugRegex = /^\/(admin|api)(\/|$)/
 
 // Schemas de cada campo, usados também pelos inputs do editor.

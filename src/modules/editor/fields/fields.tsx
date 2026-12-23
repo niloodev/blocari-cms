@@ -20,6 +20,7 @@ export const customFields: CustomFields<
         <FieldColor
             value={value}
             onChange={onChange}
+            label={field.label}
             validator={field.validator}
         />
     ),
@@ -79,8 +80,16 @@ export const fieldTypes: Plugin['overrides']['fieldTypes'] = {
         <FieldSelect
             label={field.label}
             validator={field.validator}
-            onSelectionChange={v => onChange(v.currentKey)}
-            selectedKeys={[value]}
+            value={value}
+            // O HeroUI só trabalha com texto: devolve o valor original da opção.
+            onSelectionChange={({ currentKey }) =>
+                onChange(
+                    field.options.find(
+                        option => String(option.value) === currentKey,
+                    )?.value ?? currentKey,
+                )
+            }
+            selectedKeys={[String(value)]}
             items={field.options}
         />
     ),

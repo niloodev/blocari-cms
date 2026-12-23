@@ -3,7 +3,7 @@ import { detectImageType, getBase64Size } from '@/core/tools/base64Utils'
 import { idSchema } from '../models.schemas'
 import { MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB } from './images.constants'
 
-const imageFields = {
+export const imageFields = {
     name: z
         .string()
         .trim()

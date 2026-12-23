@@ -1,11 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import {
-    uiConfig,
-    plugins,
-    rootFields,
-    rootDefaultProps,
-    config,
-} from './editor.config'
+import { uiConfig, plugins, rootFields, config } from './editor.config'
+import { rootDefaultProps } from './editor.defaults'
 import { viewports } from '@/modules/editor/editor.constants'
 
 const mocks = vi.hoisted(() => ({

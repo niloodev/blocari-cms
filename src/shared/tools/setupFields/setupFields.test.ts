@@ -36,6 +36,22 @@ describe('Tools: setupFields', () => {
     })
 })
 
+describe('Tools: setupFields, custom config', () => {
+    it('should forward the label and the validator', () => {
+        const validator = vi.fn()
+        expect(
+            setupFields({ color: { type: 'color', label: 'Cor', validator } }),
+        ).toEqual({
+            color: {
+                type: 'custom',
+                label: 'Cor',
+                validator,
+                render: customFields.color,
+            },
+        })
+    })
+})
+
 describe('Tools: setupDefaultFields', () => {
     it('should return empty when no fields are provided', () => {
         const fields = setupDefaultFields({})

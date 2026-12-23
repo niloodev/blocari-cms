@@ -5,16 +5,31 @@ import {
     MenuTitle,
     AddButton,
 } from '@/modules/editor/components/atoms'
+import { UnsavedChangesModal } from '@/modules/editor/components/molecules'
 import { usePagesMenu } from './PagesMenu.hook'
 import { motion } from 'motion/react'
 import { Input, Spinner } from '@/shared/libs/heroui'
 
 export function PagesMenu() {
-    const { pages, pageId, handleSelectPage, isLoading, search, setSearch } =
-        usePagesMenu()
+    const {
+        pages,
+        pageId,
+        handleSelectPage,
+        isConfirmingDiscard,
+        handleDiscardDraft,
+        handleKeepDraft,
+        isLoading,
+        search,
+        setSearch,
+    } = usePagesMenu()
 
     return (
         <div className="menu-wrapper">
+            <UnsavedChangesModal
+                isOpen={isConfirmingDiscard}
+                onClose={handleKeepDraft}
+                onConfirm={handleDiscardDraft}
+            />
             <MenuTitle>
                 Páginas
                 {isLoading && (

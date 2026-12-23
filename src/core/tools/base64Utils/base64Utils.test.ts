@@ -96,12 +96,14 @@ describe('detectImageType', () => {
         ['GIF89a', 'image/gif'],
         ['RIFF\0\0\0\0WEBP', 'image/webp'],
         ['\0\0\0\x20ftypavif', 'image/avif'],
+        ['\0\0\0\x20ftypmif1\0\0\0\0mif1avif', 'image/avif'],
     ])('should recognize the bytes %j', (bytes, type) =>
         expect(detectImageType(encode(bytes))).toBe(type),
     )
 
     it.each([
         encode('<svg>'),
+        encode('\0\0\0\x20ftypheic\0\0\0\0mif1heic'),
         encode('\x89PNG\r\n\x1a\n', 'text/html'),
         'data:image/png;base64,***',
         '',

@@ -15,11 +15,17 @@ export const convertPatternToRegex = (
 ): { regex: RegExp; paramNames: string[] } => {
     const paramNames: string[] = []
 
-    // Substitui cada <PARAMETRO> por um grupo de captura regex
-    const regexPattern = pattern.replace(/<([A-Z-]+)>/g, (match, paramName) => {
-        paramNames.push(paramName)
-        return '([^/]+)' // Captura qualquer caractere exceto /
-    })
+    // O texto fixo é escapado; cada <PARAMETRO> vira um grupo de captura. O
+    // split com grupo intercala os dois: nas posições ímpares, o parâmetro.
+    const regexPattern = pattern
+        .split(/<([A-Z-]+)>/)
+        .map((part, index) => {
+            if (index % 2 === 0)
+                return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            paramNames.push(part)
+            return '([^/]+)'
+        })
+        .join('')
 
     return {
         regex: new RegExp(`^${regexPattern}$`), // ^ e $ garantem match completo
@@ -94,9 +100,6 @@ export const processValueRecursively = (
                         return ''
                     }
 
-                    // Verifica se o placeholder está sozinho na string (sem outros caracteres)
-                    const isPlaceholderAlone = processedValue.trim() === match
-
                     // Se o valor for um array
                     if (Array.isArray(fieldValue)) {
                         // Se estiver dentro de uma frase, faz o join
@@ -116,12 +119,6 @@ export const processValueRecursively = (
                             // Por padrão, junta com vírgula
                             return fieldValue.join(',')
                         }
-                    }
-
-                    // Se o valor não for array, mas o placeholder estiver sozinho
-                    if (isPlaceholderAlone) {
-                        // Retorna o valor real (pode ser string, number, boolean, etc)
-                        return fieldValue
                     }
 
                     // Aplica formatação se especificada

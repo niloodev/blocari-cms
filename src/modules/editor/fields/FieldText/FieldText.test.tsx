@@ -148,20 +148,16 @@ describe('Fields: FieldText', () => {
     })
 
     describe('Drag and Drop', () => {
-        it('should configure useDroppable with correct ID', () => {
-            render(<FieldText value="test" />)
+        it('should give each field its own drop area', () => {
+            render(
+                <>
+                    <FieldText value="" />
+                    <FieldText value="" />
+                </>,
+            )
 
-            expect(mockUseDroppable).toHaveBeenCalledWith({
-                id: 'field-text-drop-zone-test',
-            })
-        })
-
-        it('should configure useDroppable with ID for empty value', () => {
-            render(<FieldText value={undefined} />)
-
-            expect(mockUseDroppable).toHaveBeenCalledWith({
-                id: 'field-text-drop-zone-empty',
-            })
+            const ids = mockUseDroppable.mock.calls.map(([{ id }]) => id)
+            expect(new Set(ids).size).toBe(2)
         })
 
         it('should apply CSS classes when drag is active', () => {
@@ -257,7 +253,7 @@ describe('Fields: FieldText', () => {
                         },
                     } as any,
                     over: {
-                        id: 'field-text-drop-zone-current value',
+                        id: mockUseDroppable.mock.lastCall![0].id,
                         rect: {
                             width: 100,
                             height: 100,
@@ -312,7 +308,7 @@ describe('Fields: FieldText', () => {
                         },
                     } as any,
                     over: {
-                        id: 'field-text-drop-zone-current value',
+                        id: mockUseDroppable.mock.lastCall![0].id,
                         rect: {
                             width: 100,
                             height: 100,

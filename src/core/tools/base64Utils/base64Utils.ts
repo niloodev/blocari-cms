@@ -48,7 +48,8 @@ const imageSignatures: { type: string; matches: (head: string) => boolean }[] =
         },
         {
             type: 'image/avif',
-            matches: h => /^ftypavi[fs]$/.test(h.slice(4, 12)),
+            // `mif1` também abre HEIC: vale a lista de marcas compatíveis.
+            matches: h => /^ftyp[^]*avi[fs]/.test(h.slice(4, 40)),
         },
     ]
 
@@ -64,7 +65,7 @@ export const detectImageType = (dataUrl: string): string | null => {
     if (data.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data))
         return null
 
-    const head = atob(data.slice(0, 32))
+    const head = atob(data.slice(0, 64))
     return imageSignatures.find(({ matches }) => matches(head))?.type ?? null
 }
 

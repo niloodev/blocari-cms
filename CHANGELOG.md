@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Admin login.** Set `ADMIN_USER`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET` (`npm run create-admin`) or the admin stays closed.
 - Security headers and `IMAGE_HOSTS`.
+- A warning before leaving a page with unpublished changes.
 
 ### Changed
 
@@ -18,6 +19,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - One Dockerfile that builds the app once instead of on every start; MongoDB pinned to 8.2 and bound to localhost.
 - Fonts are served from the repository; the build no longer needs Google Fonts.
 
+- **Docker publishes the site on `127.0.0.1`; set `NEXT_BIND=0.0.0.0` to expose it without a proxy.**
+- Node 24 in Docker and CI.
 - The initial database content moved from `db/dump.gz` to `db/seed.gz`; `dump_restore.sh` accepts a file.
 - Uploads accept JPEG, PNG, WebP, AVIF and GIF up to 10 MB; the file's content is checked. SVG is refused.
 - `/admin` and `/api` are no longer accepted as page routes.
@@ -25,6 +28,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Uploading an image or publishing no longer discards the draft, and undo no longer brings back another page.
+- Editing an image keeps its alternative text and title.
+- Field validators, `color` labels and non-text `select` values reach the custom fields.
+- Images picked from the gallery are previewed instead of being treated as dynamic fields.
+- Pages that no longer pass validation can be deleted.
 - Replacing an image in the gallery shows up on the site within a minute.
 - The sitemap reports the real date of each page.
 - Lists of pages and images no longer load page contents and image files.

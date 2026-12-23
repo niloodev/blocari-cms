@@ -72,7 +72,9 @@ describe('Fields: FieldArray', () => {
             })
         })
 
-        expect(onChangeListener).toHaveBeenCalledWith([{ name: 'John Doe' }])
+        expect(onChangeListener).toHaveBeenCalledWith([
+            { name: 'John Doe', id: '123' },
+        ])
     })
 
     it('should have working handleAdd on useFieldArray putting id in the new item', () => {
@@ -96,7 +98,7 @@ describe('Fields: FieldArray', () => {
         })
 
         expect(onChangeListener).toHaveBeenCalledWith([
-            { name: 'Jane Doe' },
+            { name: 'Jane Doe', id: '123' },
             { id: '123' },
         ])
     })
@@ -121,7 +123,9 @@ describe('Fields: FieldArray', () => {
             handleRemove(0)
         })
 
-        expect(onChangeListener).toHaveBeenCalledWith([{ name: 'John Doe' }])
+        expect(onChangeListener).toHaveBeenCalledWith([
+            { name: 'John Doe', id: '123' },
+        ])
     })
 
     it('should have working handleDragEnd on useFieldArray swapping items', () => {
@@ -243,6 +247,26 @@ describe('Fields: FieldArray', () => {
         })
 
         expect(onChangeListener).toHaveBeenCalledWith([{ name: 'John Doe' }])
+    })
+
+    it('should ignore an item dropped outside the list', () => {
+        const onChange = vi.fn()
+        const { result } = renderHook(() =>
+            useFieldArray({
+                field: { type: 'array', arrayFields: {} },
+                value: [{ id: '1' }, { id: '2' }],
+                onChange,
+            }),
+        )
+
+        act(() =>
+            result.current.handleDragEnd({
+                active: { id: '1' },
+                over: null,
+            } as DragEndEvent),
+        )
+
+        expect(onChange).not.toHaveBeenCalled()
     })
 
     it('should not swap items if they are the same', () => {

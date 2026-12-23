@@ -3,11 +3,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEditor } from '@/modules/editor/store'
 import { Dispatch, SetStateAction } from 'react'
+import { IImageResponse } from '@/core/models/images'
 import { createImage, updateImage } from '@/core/controllers/images'
 import { galleryFormSchema, GalleryFormData } from './GalleryProperties.schema'
-import { useRouter } from 'next/navigation'
 import { addToast } from '@/shared/libs/heroui'
-import { isValidImageUrl, extractFileNameFromUrl } from '@/core/tools'
+import { imagePreview } from '@/modules/editor/tools/imagePreview'
 import {
     galleryPropertiesConstants,
     MAX_IMAGE_SIZE_BYTES,
@@ -15,9 +15,10 @@ import {
 } from './GalleryProperties.constants'
 
 export function useGalleryProperties() {
-    const router = useRouter()
     const { sharedMenuData, setSharedMenuData } = useEditor()
     const selectedImageId = sharedMenuData.selectedImageId
+    const selectedImage: IImageResponse | null =
+        sharedMenuData.selectedImagePayload
     const isCreateMode = !selectedImageId
 
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -26,12 +27,10 @@ export function useGalleryProperties() {
     const form = useForm<GalleryFormData>({
         resolver: zodResolver(galleryFormSchema),
         defaultValues: {
-            name: sharedMenuData.selectedImagePayload?.name || '',
-            src: sharedMenuData.selectedImagePayload?.src || '',
-            alt: sharedMenuData.selectedImagePayload?.alt || '',
-            title:
-                sharedMenuData.selectedImagePayload?.title ||
-                sharedMenuData.selectedImagePayload?.alt,
+            name: selectedImage?.name || '',
+            src: selectedImage?.src || '',
+            alt: selectedImage?.alt || '',
+            title: selectedImage?.title || '',
         },
     })
 
@@ -46,31 +45,14 @@ export function useGalleryProperties() {
             setCurrentFiles([])
         } else {
             form.reset({
-                name: sharedMenuData.selectedImagePayload?.name,
-                src: sharedMenuData.selectedImagePayload?.src,
-                alt: sharedMenuData.selectedImagePayload?.alt,
-                title: sharedMenuData.selectedImagePayload?.title,
+                name: selectedImage?.name ?? '',
+                src: selectedImage?.src ?? '',
+                alt: selectedImage?.alt ?? '',
+                title: selectedImage?.title ?? '',
             })
-            if (
-                sharedMenuData.selectedImagePayload?.src &&
-                isValidImageUrl(sharedMenuData.selectedImagePayload.src)
-            ) {
-                setCurrentFiles([
-                    new File(
-                        [''],
-                        extractFileNameFromUrl(
-                            sharedMenuData.selectedImagePayload.src,
-                        ),
-                        {
-                            type: 'image/png',
-                        },
-                    ),
-                ])
-            } else {
-                setCurrentFiles([])
-            }
+            setCurrentFiles([])
         }
-    }, [isCreateMode, form, sharedMenuData.selectedImagePayload])
+    }, [isCreateMode, form, selectedImage])
 
     const handleFilesChange: Dispatch<SetStateAction<File[]>> = files => {
         const files_ = typeof files === 'function' ? files(currentFiles) : files
@@ -94,7 +76,8 @@ export function useGalleryProperties() {
                 reader.readAsDataURL(file)
             }
         } else {
-            form.setValue('src', '')
+            // Desistir da troca volta para a imagem que já estava salva.
+            form.setValue('src', selectedImage?.src ?? '')
         }
 
         setCurrentFiles(files_)
@@ -110,7 +93,8 @@ export function useGalleryProperties() {
                     form.reset()
                     setSharedMenuData('selectedImageId', null)
                     setSharedMenuData('selectedImagePayload', null)
-                    router.refresh()
+                    setCurrentFiles([])
+                    setSharedMenuData('selectedImageTrigger', true)
                     addToast({
                         title: 'Imagem criada com sucesso',
                         description: 'Já está salvo na galeria! 🎉',
@@ -129,12 +113,8 @@ export function useGalleryProperties() {
                     _id: selectedImageId,
                 })
                 if (result.status === 'success') {
-                    setSharedMenuData('selectedImagePayload', {
-                        src: result.payload.src,
-                        name: result.payload.name,
-                        alt: result.payload.alt,
-                        title: result.payload.title,
-                    })
+                    setSharedMenuData('selectedImagePayload', result.payload)
+                    setSharedMenuData('selectedImageTrigger', true)
                     setSharedMenuData('selectedImageId', result.payload._id)
                     addToast({
                         title: 'Imagem atualizada com sucesso',
@@ -157,14 +137,16 @@ export function useGalleryProperties() {
             })
         } finally {
             setIsSubmitting(false)
-            setSharedMenuData('selectedImageTrigger', true)
         }
     })
 
     const createConstants = galleryPropertiesConstants.CREATE
     const editConstants = galleryPropertiesConstants.EDIT
 
-    const previewUrl = form.watch('src')
+    const src = form.watch('src')
+    const preview = src
+        ? imagePreview(src === selectedImage?.src ? selectedImage : { src })
+        : null
 
     return {
         form,
@@ -175,6 +157,9 @@ export function useGalleryProperties() {
         currentFiles,
         createConstants,
         editConstants,
-        previewUrl,
+        preview,
+        errors: Object.values(form.formState.errors)
+            .map(error => error.message)
+            .filter(message => message !== undefined),
     }
 }

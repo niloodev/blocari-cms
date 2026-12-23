@@ -10,7 +10,7 @@ const imageHosts = (process.env.IMAGE_HOSTS ?? '')
     .map(host => host.trim())
     .filter(Boolean)
 
-if (imageHosts.some(host => host.startsWith('*')))
+if (imageHosts.some(host => !/^[a-z0-9.-]+$/i.test(host)))
     throw new Error('IMAGE_HOSTS aceita apenas hosts exatos, sem curinga')
 
 const securityHeaders = [

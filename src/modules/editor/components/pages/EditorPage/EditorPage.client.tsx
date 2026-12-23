@@ -20,26 +20,9 @@ export function EditorPageClient({ initialPage }: EditorPageClientProps) {
 
     return (
         <DndContext
-            onDragStart={({ active }) => {
-                console.log(
-                    '🚀 Global Drag Start:',
-                    active.id,
-                    active.data.current,
-                )
-                setActiveId(active.id as string)
-            }}
-            onDragOver={({ active, over }) => {
-                console.log('🔄 Global Drag Over:', active.id, '->', over?.id)
-            }}
-            onDragEnd={event => {
-                console.log(
-                    '🏁 Global Drag End:',
-                    event.active.id,
-                    '->',
-                    event.over?.id,
-                )
-                setActiveId(null)
-            }}
+            onDragStart={({ active }) => setActiveId(active.id as string)}
+            onDragEnd={() => setActiveId(null)}
+            onDragCancel={() => setActiveId(null)}
         >
             <PuckWrapper
                 config={config}

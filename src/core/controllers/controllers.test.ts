@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs'
 import * as images from './images'
 import * as pages from './pages'
 import * as imageModels from '@/core/models/images'
@@ -30,6 +31,12 @@ const actions = Object.entries({ ...pages, ...images }) as [string, Action][]
 describe('Controllers: sessão', () => {
     it('should cover every server action', () => {
         expect(actions.length).toBeGreaterThanOrEqual(10)
+
+        // Um controller novo precisa entrar na lista acima.
+        const folders = readdirSync(__dirname, { withFileTypes: true })
+            .filter(entry => entry.isDirectory())
+            .map(entry => entry.name)
+        expect(folders.sort()).toEqual(['auth', 'images', 'pages'])
     })
 
     it.each(actions)(

@@ -1,31 +1,15 @@
 import { usePuck } from '@measured/puck'
-import { isEqual } from 'lodash'
 
 import { useEditor } from '@/modules/editor/store'
+import { usePageDraft } from '@/modules/editor/hooks'
 import { useMemo } from 'react'
 import { Check, CircleDashed } from 'lucide-react'
 
 export function usePageStatus() {
     const { appState } = usePuck()
-    const { publishedData, isLoading } = useEditor()
+    const { isLoading } = useEditor()
 
-    const isDraft = useMemo(() => {
-        const contentWithoutEmpty = Object.entries(publishedData?.content || {})
-            .filter(([, value]) => {
-                if (!value || typeof value !== 'object') return true
-                return Object.keys(value).length > 0
-            })
-            .reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {})
-
-        const dataWithoutEmpty = Object.entries(appState.data)
-            .filter(([, value]) => {
-                if (!value || typeof value !== 'object') return true
-                return Object.keys(value).length > 0
-            })
-            .reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {})
-
-        return !isEqual(contentWithoutEmpty, dataWithoutEmpty)
-    }, [publishedData?.content, appState.data])
+    const { isDraft } = usePageDraft()
 
     const pageName = useMemo(() => {
         return appState?.data?.root?.props?.title || 'Sem título'
