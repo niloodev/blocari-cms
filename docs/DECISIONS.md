@@ -30,3 +30,4 @@ Every product or architecture decision, with its date and reason. To change one,
 | 24 | 2026-12-22 | An adapter failure is an error, not a 404 | ISR keeps the last good page instead of caching it as missing |
 | 25 | 2026-12-22 | Switching pages in the editor replaces the history entry | Back between pages would drop a draft without asking |
 | 26 | 2026-12-22 | Puck's `registerZone` is patched | its cache brought old nested blocks back after switching pages |
+| 27 | 2026-12-22 | Node 22 is the minimum; `@types/node` and the CI actions follow Node 24 | 22 is the oldest line still supported (until April 2027) |

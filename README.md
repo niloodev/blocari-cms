@@ -28,7 +28,7 @@
 
 ## Setup
 
-You need Node 20.9 or above (24 is what Docker and CI use), Docker and Docker Compose.
+You need Node 22 or above (24 is what Docker and CI use), Docker and Docker Compose.
 
 ```bash
 npm install

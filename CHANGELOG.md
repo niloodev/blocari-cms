@@ -22,7 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fonts are served from the repository; the build no longer needs Google Fonts.
 
 - **Docker publishes the site on `127.0.0.1`: a proxy in front of it is required, see `docs/DEPLOY.md` (`NEXT_BIND` changes the address).**
-- Node 24 in Docker and CI.
+- Node 24 in Docker and CI; Node 22 is the minimum.
 - The public page loads 139 KB of JavaScript instead of 595 KB, and its texts are visible before it runs.
 - Animations respect `prefers-reduced-motion`; the primary button is darker, for contrast.
 - The initial database content moved from `db/dump.gz` to `db/seed.gz`; `dump_restore.sh` accepts a file.

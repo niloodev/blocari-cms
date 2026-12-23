@@ -50,7 +50,7 @@
         "@testing-library/dom": "^10.4.0",
         "@testing-library/jest-dom": "^6.6.3",
         "@testing-library/react": "^16.2.0",
-        "@types/node": "^20",
+        "@types/node": "^24.19.5",
         "@types/react": "^19",
         "@types/react-dom": "^19",
         "@vitejs/plugin-react": "^4.3.4",
@@ -80,6 +80,6 @@
         }
     },
     "engines": {
-        "node": ">=20.9.0"
+        "node": ">=22"
     }
 }
