@@ -25,7 +25,7 @@ services:
                 IMAGE_HOSTS: ${IMAGE_HOSTS:-}
         restart: unless-stopped
         ports:
-            # O proxy com TLS fica na mesma máquina. Para expor direto: 0.0.0.0
+            # O proxy com TLS fica na mesma máquina (ver docs/DEPLOY.md).
             - '${NEXT_BIND:-127.0.0.1}:${NEXT_PORT:-3000}:3000'
         depends_on:
             db:

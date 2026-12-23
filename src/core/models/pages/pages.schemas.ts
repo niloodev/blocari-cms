@@ -97,6 +97,15 @@ export const pageSchema = basePageSchema.superRefine((data, ctx) => {
     }
 
     // Rota dinâmica
+    if (!data.slug.startsWith('/')) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['slug'],
+            message: 'Slug da página deve começar com /',
+        })
+        return
+    }
+
     const adapter = Object.hasOwn(adapters, data.dynamicAdaptor)
         ? adapters[data.dynamicAdaptor]
         : undefined

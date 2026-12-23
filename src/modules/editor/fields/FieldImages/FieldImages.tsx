@@ -16,7 +16,9 @@ export function FieldImages({
     label = 'Imagem',
     value,
     onValueChange,
+    validator,
 }: FieldImagesProps) {
+    const error = validator?.(value)
     const {
         isModalOpen,
         isDynamicModalOpen,
@@ -47,7 +49,7 @@ export function FieldImages({
                                 color="primary"
                                 onPress={handleOpenModal}
                                 startContent={<ImagePlus size={16} />}
-                                className="w-full"
+                                className="w-full text-primary-700"
                             >
                                 Selecionar imagem
                             </Button>
@@ -129,6 +131,11 @@ export function FieldImages({
                                 </div>
                             </div>
                         </div>
+                    )}
+                    {error?.valid === false && (
+                        <p className="text-danger-500 text-sm">
+                            {error.message}
+                        </p>
                     )}
                 </div>
             </PropertyContainer>

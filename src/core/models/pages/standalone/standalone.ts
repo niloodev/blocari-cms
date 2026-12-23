@@ -49,9 +49,7 @@ const getPages: IPageModels['getPages'] = async (isDynamic, search) => {
     const query: Record<string, unknown> = {}
 
     if (isDynamic !== undefined)
-        query.dynamicAdaptor = isDynamic
-            ? { $nin: ['', null] }
-            : { $in: ['', null] }
+        query.dynamicAdaptor = isDynamic ? { $gt: '' } : { $in: ['', null] }
 
     if (search) {
         const contains = { $regex: escapeRegex(search), $options: 'i' }

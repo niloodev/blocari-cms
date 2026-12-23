@@ -14,7 +14,7 @@ The `api` profile exists but has no backend to talk to (decision #9).
 | `TYPE` | `standalone` | storage mode: `standalone` or `api` |
 | `ENV` | `development` | informative |
 | `NEXT_PORT` | `3000` | port published by Docker and used in dev |
-| `NEXT_BIND` | `127.0.0.1` | address where Docker publishes the site; `0.0.0.0` only without a proxy |
+| `NEXT_BIND` | `127.0.0.1` | address where Docker publishes the site; keep it behind a proxy: exposed directly, callers forge `X-Forwarded-For` and escape the login limit |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | absolute URLs; with `https://` the session cookie is `Secure`; read at build time |
 | `IMAGE_HOSTS` | empty | external hosts the image optimizer may fetch, exact names, comma separated; read at build time |
 | `ADMIN_USER`, `ADMIN_PASSWORD_HASH`, `AUTH_SECRET` | none | admin access; generate with `npm run create-admin`; without them nobody logs in |
@@ -34,3 +34,5 @@ The `api` profile exists but has no backend to talk to (decision #9).
 
 - Backup: `./dump_create.sh` writes `db/dump.gz` (ignored by git).
 - Restore: `./dump_restore.sh [file]`. First content: `./dump_restore.sh db/seed.gz`.
+- Restoring adds what is missing and keeps documents that already exist: to go back to a backup, restore into an empty database.
+- Addresses already visited, including the ones that answered 404, stay in the ISR cache. After a restore, clear it: `docker compose --profile standalone up -d --force-recreate --no-deps web` (a restart is not enough).

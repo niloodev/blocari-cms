@@ -1,16 +1,20 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { usePageMutation } from './usePageMutation'
-import { useEditor, useEditorRouter } from '@/modules/editor/store'
-import { EditorStore } from '@/modules/editor/store/editorSlice/editorSlice.types'
+import { useEditorRouter } from '@/modules/editor/store'
 import { Data } from '@measured/puck'
 import { createPage, updatePage, deletePage } from '@/core/controllers/pages'
 import { addToast } from '@/shared/libs/heroui'
 import { pageSchema } from '@/core/models/pages/pages.schemas'
 
-vi.mock('@/modules/editor/store', () => ({
-    useEditor: vi.fn(),
-    useEditorRouter: vi.fn(),
+const editorState = vi.hoisted(() => ({
+    publishedData: null as { _id: string } | null,
+    isLoading: false,
+    setPublishedData: vi.fn(),
 }))
+vi.mock('@/modules/editor/store', () => {
+    const store = { getState: () => editorState }
+    return { useEditorStore: () => store, useEditorRouter: vi.fn() }
+})
 
 vi.mock('@/core/controllers/pages', () => ({
     createPage: vi.fn(),
@@ -43,9 +47,8 @@ beforeEach(() => {
         success: true,
     } as ReturnType<typeof pageSchema.safeParse>)
 
-    vi.mocked(useEditor).mockReturnValue({
-        setPublishedData: vi.fn(),
-    } as unknown as EditorStore)
+    editorState.publishedData = { _id: '1' }
+    editorState.isLoading = false
 
     vi.mocked(useEditorRouter).mockReturnValue({
         replace: vi.fn(),
@@ -136,6 +139,7 @@ describe('Hooks: usePageMutation', () => {
     })
 
     it('should call createPage when mutationType is create', async () => {
+        editorState.publishedData = null
         const { result } = renderHook(() =>
             usePageMutation({ mutationType: 'create' }),
         )
@@ -165,7 +169,7 @@ describe('Hooks: usePageMutation', () => {
             ),
         )
         await waitFor(() =>
-            expect(useEditor().setPublishedData).toHaveBeenCalledWith({
+            expect(editorState.setPublishedData).toHaveBeenCalledWith({
                 _id: '1',
                 title: 'Test',
                 slug: '/test',
@@ -199,7 +203,7 @@ describe('Hooks: usePageMutation', () => {
         await waitFor(() => expect(result.current.isLoading).toBe(false))
         await waitFor(() => expect(addToast).toHaveBeenCalled())
         await waitFor(() =>
-            expect(useEditor().setPublishedData).toHaveBeenCalledWith({
+            expect(editorState.setPublishedData).toHaveBeenCalledWith({
                 _id: '1',
                 title: 'Test',
                 slug: '/test',
@@ -238,7 +242,7 @@ describe('Hooks: usePageMutation', () => {
             ),
         )
         await waitFor(() =>
-            expect(useEditor().setPublishedData).toHaveBeenCalledWith({
+            expect(editorState.setPublishedData).toHaveBeenCalledWith({
                 _id: undefined,
                 title: '',
                 slug: '',
@@ -416,5 +420,42 @@ describe('Hooks: usePageMutation', () => {
                 opengraphImage: '',
             }),
         )
+    })
+
+    describe('when the user has moved to another page', () => {
+        const replace = vi.fn()
+        const run = async (mutationType: 'create' | 'update' | 'delete') => {
+            vi.mocked(useEditorRouter).mockReturnValue({
+                replace,
+            } as unknown as ReturnType<typeof useEditorRouter>)
+            const { result } = renderHook(() =>
+                usePageMutation({ mutationType }),
+            )
+            await act(async () => {
+                await result.current.mutate({
+                    id: '1',
+                    data: { root: { props: { title: 'Test' } }, content: [] },
+                })
+            })
+        }
+
+        it.each(['create', 'update', 'delete'] as const)(
+            'should not touch the open page after %s',
+            async mutationType => {
+                editorState.publishedData = { _id: '2' }
+                await run(mutationType)
+                expect(addToast).toHaveBeenCalledWith(
+                    expect.objectContaining({ color: 'success' }),
+                )
+                expect(editorState.setPublishedData).not.toHaveBeenCalled()
+                expect(replace).not.toHaveBeenCalled()
+            },
+        )
+
+        it('should also leave alone a page that is still loading', async () => {
+            editorState.isLoading = true
+            await run('delete')
+            expect(replace).not.toHaveBeenCalled()
+        })
     })
 })

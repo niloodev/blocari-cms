@@ -40,6 +40,7 @@ export function FieldArrayItem({
                 <div
                     ref={setActivatorNodeRef}
                     {...attributes}
+                    {...listeners}
                     onMouseDown={e => {
                         e.stopPropagation()
                         e.preventDefault()
@@ -48,7 +49,7 @@ export function FieldArrayItem({
                     aria-label="Arrastar item"
                     className="h-full w-auto flex justify-center align-center gap-2"
                 >
-                    <GripVertical {...listeners} />
+                    <GripVertical />
                     <p className="text-sm mt-[2px] truncate max-w-[110px]">
                         {value[Object.keys(field.arrayFields)[0]]}
                     </p>
@@ -81,7 +82,7 @@ export function FieldArrayItem({
             <div
                 className={`transition-all duration-250 ${isOpen ? 'max-h-[1000px] mt-2' : 'max-h-[0px] overflow-hidden'}`}
                 key="fields"
-                aria-hidden={!isOpen}
+                inert={!isOpen}
                 aria-label="Campos do item"
             >
                 {fieldKeys.map(key => {

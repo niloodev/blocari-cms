@@ -1,5 +1,5 @@
 diff --git a/node_modules/@measured/puck/dist/index.css b/node_modules/@measured/puck/dist/index.css
-index 0061656..44d3c3d 100644
+index 0061656..a51daaa 100644
 --- a/node_modules/@measured/puck/dist/index.css
 +++ b/node_modules/@measured/puck/dist/index.css
 @@ -23,8 +23,8 @@
@@ -35,6 +35,30 @@ index 2493281..b51c65f 100644
  declare const ActionBar: {
      ({ label, children, }: {
          label?: string;
+diff --git a/node_modules/@measured/puck/dist/index.js b/node_modules/@measured/puck/dist/index.js
+index 6ed2f5b..e5798f0 100644
+--- a/node_modules/@measured/puck/dist/index.js
++++ b/node_modules/@measured/puck/dist/index.js
+@@ -4870,6 +4870,7 @@ function reduceData(data, action, config) {
+     });
+   }
+   if (action.type === "registerZone") {
++    if (data.zones && data.zones[action.zone]) return data;
+     if (zoneCache[action.zone]) {
+       return __spreadProps(__spreadValues({}, data), {
+         zones: __spreadProps(__spreadValues({}, data.zones), {
+diff --git a/node_modules/@measured/puck/dist/index.mjs b/node_modules/@measured/puck/dist/index.mjs
+index 33b100d..80ba644 100644
+--- a/node_modules/@measured/puck/dist/index.mjs
++++ b/node_modules/@measured/puck/dist/index.mjs
+@@ -4724,6 +4724,7 @@ function reduceData(data, action, config) {
+     });
+   }
+   if (action.type === "registerZone") {
++    if (data.zones && data.zones[action.zone]) return data;
+     if (zoneCache[action.zone]) {
+       return __spreadProps(__spreadValues({}, data), {
+         zones: __spreadProps(__spreadValues({}, data.zones), {
 diff --git a/node_modules/@measured/puck/dist/resolve-all-data-ChsqfT2w.d.ts b/node_modules/@measured/puck/dist/resolve-all-data-ChsqfT2w.d.ts
 index 9cb9eb5..8319b39 100644
 --- a/node_modules/@measured/puck/dist/resolve-all-data-ChsqfT2w.d.ts

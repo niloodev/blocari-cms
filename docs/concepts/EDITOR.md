@@ -27,7 +27,8 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 
 - `usePuck` only works under `PuckWrapper`, `useEditor` only under `EditorStoreProvider`. Both exist only in `EditorPage`.
 - The page id is `publishedData?._id`. It decides create or update in `PublishButton`; never read it from the URL to save.
-- Page changes go through `useEditorRouter` (`push`, `replace`): it raises `isLoading`, and only a new server render lowers it.
+- After an `await`, read the store with `useEditorStore().getState()`: the user may have switched page or image meanwhile, and the answer must not touch what is open now.
+- Page changes go through `useEditorRouter` (`replace`): it raises `isLoading`, and only a new server render lowers it.
 - `initialPage` is a new object on every server render of the route. `usePuckWrapper` loads it only when the page id changes; anything else that writes it into Puck would discard the draft.
 - Leaving a draft goes through `UnsavedChangesModal`: `usePageDraft` gives `hasUnsavedChanges`. A new way out of the page must ask first.
 - Set the menu's `menu` and `properties` to export names of `menus/index.ts` and `properties/index.ts`; `editor.types.ts` type-checks them.
@@ -47,7 +48,7 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 2. `EditorStoreProvider` writes `publishedData` and `isLoading: false` on each new `initialState`; when the page changed, `usePuckWrapper` starts a new Puck history with `page.content` or an empty page.
 3. Edit: only Puck `appState` changes. `usePageDraft` deep-compares it with `publishedData.content` (top-level empty keys ignored) to show Rascunho or Publicado.
 4. Publish: `PublishButton` -> `usePageMutation.mutate({ id, data })` -> `IPage` built from `root.props` + content -> `pageSchema` (skipped on delete) -> `createPage` or `updatePage` -> `setPublishedData(payload)` -> toast. Create also does `replace('/admin/editor?id=...')`.
-5. Switch: `PagesMenu` asks when there are unsaved changes, marks the target with `useOptimistic`, clears `itemSelector`, then `push`. `isLoading` covers `Preview` and the panels until step 2 runs for the new page.
+5. Switch: `PagesMenu` asks when there are unsaved changes, marks the target with `useOptimistic`, clears `itemSelector`, then `replace`: with `push`, the browser's Back would drop a draft without asking. `isLoading` covers `Preview` and the panels until step 2 runs for the new page.
 6. Delete: `DeletePageButton` -> `mutate` with the saved content -> `deletePage` -> `replace('/admin/editor')`.
 
 `selectedMenu` and `sharedMenuData` survive a page switch: the store instance is kept and only the fields in step 2 are reset.
@@ -64,9 +65,10 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 |---|---|---|
 | `index.css` | `azure-10`, `azure-11` use HeroUI `primary-100`; `green-12` is `#fef2f2` | editor theme |
 | `index.d.ts` | re-exports type `DropZoneProps` | `src/shared/tools/setupFields` |
+| `index.js`, `index.mjs` | `registerZone` keeps the zone the loaded data already has, instead of Puck's global cache | switching pages: without it, old nested blocks come back and publishing saves them (`PuckWrapper.zones.test.tsx`) |
 | `resolve-all-data-*.d.ts` | exports `DropZoneProps`; adds `validator?` to `BaseField` | `fieldValidator`, field types |
 
-No runtime JS is patched: Puck ignores `validator`, our fields run it. `patches/` must be present when `npm install` runs, or types and colors silently revert to upstream.
+Puck ignores `validator`, our fields run it. `patches/` must be present when `npm install` runs, or types and colors silently revert to upstream.
 
 ## Recipe
 

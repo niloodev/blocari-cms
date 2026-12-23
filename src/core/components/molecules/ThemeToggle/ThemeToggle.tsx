@@ -12,7 +12,7 @@ export function ThemeToggle() {
             }
             isIconOnly
             className="w-[70px] h-10 flex items-center justify-start bg-content2 rounded-full"
-            aria-label="Toggle theme"
+            aria-label="Alternar tema"
             data-theme={theme}
         >
             <div

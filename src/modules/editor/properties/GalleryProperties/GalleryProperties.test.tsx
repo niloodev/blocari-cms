@@ -120,6 +120,9 @@ const mockSharedMenuData: any = {
 }
 
 vi.mock('@/modules/editor/store', () => ({
+    useEditorStore: () => ({
+        getState: () => ({ sharedMenuData: mockSharedMenuData }),
+    }),
     useEditor: () => ({
         sharedMenuData: mockSharedMenuData,
         setSharedMenuData: mockSetSharedMenuData,
@@ -320,6 +323,30 @@ describe('Properties: GalleryProperties', () => {
             expect(mockSetSharedMenuData).not.toHaveBeenCalledWith(
                 'selectedImageTrigger',
                 true,
+            )
+        })
+
+        it('should not replace another image chosen during the upload', async () => {
+            mockUpdateImage.mockImplementation(async () => {
+                mockSharedMenuData.selectedImageId = '2'
+                return {
+                    status: 'success',
+                    message: '',
+                    payload: { _id: '1', name: 'A', src: '/api/images/1' },
+                }
+            })
+            render(<GalleryProperties />)
+            fireEvent.click(screen.getByTestId('submit-button'))
+
+            await waitFor(() =>
+                expect(mockSetSharedMenuData).toHaveBeenCalledWith(
+                    'selectedImageTrigger',
+                    true,
+                ),
+            )
+            expect(mockSetSharedMenuData).not.toHaveBeenCalledWith(
+                'selectedImagePayload',
+                expect.anything(),
             )
         })
 

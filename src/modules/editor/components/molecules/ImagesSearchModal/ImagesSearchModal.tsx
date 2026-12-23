@@ -106,6 +106,11 @@ export function ImagesSearchModal({
                                                 height: 100,
                                             }}
                                             name={image.name}
+                                            isPressed={
+                                                mode === 'multiple'
+                                                    ? isImageSelected(image)
+                                                    : undefined
+                                            }
                                             onPress={() =>
                                                 handleToggleImage(image)
                                             }
@@ -137,6 +142,7 @@ export function ImagesSearchModal({
                     {mode === 'multiple' && (
                         <Button
                             color="primary"
+                            className="text-primary-700"
                             variant="flat"
                             onPress={handleConfirmSelection}
                             isDisabled={selectedImages.length === 0}

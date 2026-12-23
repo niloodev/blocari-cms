@@ -18,11 +18,11 @@ export function PropertyComponentHeader() {
                     {hierarchy?.map((breadcrumb: string, index: number) => (
                         <BreadcrumbItem key={breadcrumb + index}>
                             {index + 1 == hierarchy?.length ? (
-                                <span className="text-primary">
+                                <span className="text-primary-700">
                                     {breadcrumb}
                                 </span>
                             ) : (
-                                <span className="text-gray-400">
+                                <span className="text-foreground-600">
                                     {breadcrumb}
                                 </span>
                             )}

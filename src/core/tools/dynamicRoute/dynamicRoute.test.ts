@@ -57,6 +57,25 @@ describe('Tools: verifySlug', () => {
         expect(getPageById).not.toHaveBeenCalled()
     })
 
+    it('should ignore a dynamic page whose adapter was removed', async () => {
+        vi.mocked(getPages).mockResolvedValue([
+            { ...summary, dynamicAdaptor: 'removido' },
+        ])
+        expect(await verifySlug('/produtos/42')).toBeNull()
+        expect(getPageById).not.toHaveBeenCalled()
+    })
+
+    it('should not query dynamic pages without adapters', async () => {
+        const { adapters } = await import('@/adapters')
+        const registry = adapters as Record<string, unknown>
+        const { products } = registry
+        delete registry.products
+        await verifySlug('/produtos/42')
+        registry.products = products
+        expect(getPages).not.toHaveBeenCalled()
+        expect(getPageBySlug).toHaveBeenCalledWith('/produtos/42')
+    })
+
     it('should return null when there is no page', async () => {
         expect(await verifySlug('/nada')).toBeNull()
     })
@@ -75,18 +94,36 @@ describe('Tools: convertStaticPayloadToDynamic', () => {
             { ID: '1' },
             'products',
         )
-        expect(result.root.props?.title).toBe('Produto: Bola')
+        expect(result?.root.props?.title).toBe('Produto: Bola')
     })
 
     it.each([
         ['desconhecido', { ID: '1' }],
         ['products', {} as Record<string, string>],
-        ['products', { ID: 'inexistente' }],
     ])('should fail for %s with %j', async (adapter, params) => {
         getMappedElementByMappedId.mockResolvedValue(null)
         await expect(
             convertStaticPayloadToDynamic(content, params, adapter),
         ).rejects.toThrow()
+    })
+})
+
+describe('Tools: convertStaticPayloadToDynamic, missing data', () => {
+    const convert = () =>
+        convertStaticPayloadToDynamic(
+            { root: {}, content: [] },
+            { ID: '9' },
+            'products',
+        )
+
+    it('should return null when the element does not exist', async () => {
+        getMappedElementByMappedId.mockResolvedValue(null)
+        expect(await convert()).toBeNull()
+    })
+
+    it('should let a failure of the source go up', async () => {
+        getMappedElementByMappedId.mockRejectedValue(new Error('fora do ar'))
+        await expect(convert()).rejects.toThrow('fora do ar')
     })
 })
 

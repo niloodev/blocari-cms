@@ -53,8 +53,8 @@ export function FeatureCard({
             viewport={{ once: true, amount: 0.3 }}
         >
             <div className="icon-wrap">{icons[icon] ?? icons.blocks}</div>
-            <h3>{title}</h3>
-            <p>{text}</p>
+            {title && <h3>{title}</h3>}
+            {text && <p>{text}</p>}
         </StyledFeatureCard>
     )
 }

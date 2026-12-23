@@ -78,7 +78,7 @@ describe('Standalone: Pages', () => {
         })
 
         it.each([
-            [true, { dynamicAdaptor: { $nin: ['', null] } }],
+            [true, { dynamicAdaptor: { $gt: '' } }],
             [false, { dynamicAdaptor: { $in: ['', null] } }],
         ])('should filter by isDynamic %s', async (isDynamic, filter) => {
             vi.mocked(pagesModel.find).mockReturnValue(query([]))

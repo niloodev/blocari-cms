@@ -16,7 +16,9 @@ export function FieldCollectionImages({
     label = 'Coleção de Imagens',
     value,
     onValueChange,
+    validator,
 }: FieldCollectionImagesProps) {
+    const error = validator?.(value)
     const {
         isModalOpen,
         isDynamicModalOpen,
@@ -45,7 +47,7 @@ export function FieldCollectionImages({
                                 color="primary"
                                 onPress={handleOpenModal}
                                 startContent={<ImagePlus size={16} />}
-                                className="w-full"
+                                className="w-full text-primary-700"
                             >
                                 Selecionar imagens
                             </Button>
@@ -149,6 +151,11 @@ export function FieldCollectionImages({
                                 </div>
                             )}
                         </div>
+                    )}
+                    {error?.valid === false && (
+                        <p className="text-danger-500 text-sm">
+                            {error.message}
+                        </p>
                     )}
                 </div>
             </PropertyContainer>

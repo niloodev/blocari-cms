@@ -22,7 +22,7 @@ export function DynamicRouteHelper() {
                 variant="flat"
                 color="primary"
                 onPress={onOpen}
-                className="bg-content2 mr-2"
+                className="bg-content2 mr-2 text-primary-700"
             >
                 <Database size={16} />
                 Campos

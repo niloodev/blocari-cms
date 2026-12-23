@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEditor } from '@/modules/editor/store'
+import { useEditor, useEditorStore } from '@/modules/editor/store'
 import { Dispatch, SetStateAction } from 'react'
 import { IImageResponse } from '@/core/models/images'
 import { createImage, updateImage } from '@/core/controllers/images'
@@ -16,6 +16,7 @@ import {
 
 export function useGalleryProperties() {
     const { sharedMenuData, setSharedMenuData } = useEditor()
+    const store = useEditorStore()
     const selectedImageId = sharedMenuData.selectedImageId
     const selectedImage: IImageResponse | null =
         sharedMenuData.selectedImagePayload
@@ -86,14 +87,21 @@ export function useGalleryProperties() {
     const handleSubmit = form.handleSubmit(async data => {
         try {
             setIsSubmitting(true)
+            // Outra imagem pode ser escolhida durante o envio: a seleção e o
+            // formulário dela não podem ser trocados pela resposta desta.
+            const isStillSelected = () =>
+                (store.getState().sharedMenuData.selectedImageId || null) ===
+                (selectedImageId || null)
 
             if (isCreateMode) {
                 const result = await createImage(data)
                 if (result.status === 'success') {
-                    form.reset()
-                    setSharedMenuData('selectedImageId', null)
-                    setSharedMenuData('selectedImagePayload', null)
-                    setCurrentFiles([])
+                    if (isStillSelected()) {
+                        form.reset()
+                        setSharedMenuData('selectedImageId', null)
+                        setSharedMenuData('selectedImagePayload', null)
+                        setCurrentFiles([])
+                    }
                     setSharedMenuData('selectedImageTrigger', true)
                     addToast({
                         title: 'Imagem criada com sucesso',
@@ -113,9 +121,12 @@ export function useGalleryProperties() {
                     _id: selectedImageId,
                 })
                 if (result.status === 'success') {
-                    setSharedMenuData('selectedImagePayload', result.payload)
+                    if (isStillSelected())
+                        setSharedMenuData(
+                            'selectedImagePayload',
+                            result.payload,
+                        )
                     setSharedMenuData('selectedImageTrigger', true)
-                    setSharedMenuData('selectedImageId', result.payload._id)
                     addToast({
                         title: 'Imagem atualizada com sucesso',
                         description: 'Já está salvo na galeria! 🎉',

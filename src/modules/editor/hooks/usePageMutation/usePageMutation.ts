@@ -5,13 +5,22 @@ import { addToast } from '@/shared/libs/heroui'
 import { Data } from '@measured/puck'
 import { pageSchema } from '@/core/models/pages/pages.schemas'
 import { UsePageMutationProps, MutateProps } from './usePageMutation.types'
-import { useEditor, useEditorRouter } from '@/modules/editor/store'
+import { useEditorRouter, useEditorStore } from '@/modules/editor/store'
 import { useCallback, useMemo, useState } from 'react'
 
 export function usePageMutation({ mutationType }: UsePageMutationProps) {
     const [isLoading, setIsLoading] = useState(false)
     const { replace } = useEditorRouter()
-    const { setPublishedData } = useEditor()
+    const store = useEditorStore()
+
+    /** A pessoa pode ter trocado de página enquanto a gravação corria. */
+    const isStillOpen = useCallback(
+        (id?: string) => {
+            const { publishedData, isLoading } = store.getState()
+            return !isLoading && (publishedData?._id || '') === (id || '')
+        },
+        [store],
+    )
 
     const mutations = useMemo(
         () => ({
@@ -19,7 +28,8 @@ export function usePageMutation({ mutationType }: UsePageMutationProps) {
                 action: async (updatedPage: IPage) => {
                     const page = await updatePage(updatedPage)
                     if (page.status == 'error') throw new Error(page.error)
-                    setPublishedData(page.payload)
+                    if (isStillOpen(updatedPage._id))
+                        store.getState().setPublishedData(page.payload)
                     return page
                 },
                 feedback: 'Página atualizada com sucesso',
@@ -30,9 +40,10 @@ export function usePageMutation({ mutationType }: UsePageMutationProps) {
                     const page = await createPage(newPage)
                     if (page.status == 'error') throw new Error(page.error)
 
-                    setPublishedData(page?.payload)
-
-                    replace(`/admin/editor?id=${page.payload?._id}`)
+                    if (isStillOpen()) {
+                        store.getState().setPublishedData(page.payload)
+                        replace(`/admin/editor?id=${page.payload?._id}`)
+                    }
                     return page
                 },
                 feedback: 'Página criada com sucesso',
@@ -43,7 +54,9 @@ export function usePageMutation({ mutationType }: UsePageMutationProps) {
                     const page = await deletePage(_id)
                     if (page.status == 'error') throw new Error(page.error)
 
-                    setPublishedData({
+                    if (!isStillOpen(_id)) return page
+
+                    store.getState().setPublishedData({
                         _id: undefined,
                         title: '',
                         slug: '',
@@ -58,10 +71,10 @@ export function usePageMutation({ mutationType }: UsePageMutationProps) {
                     return page
                 },
                 feedback: 'Página deletada com sucesso',
-                message: 'Estamos te redirecionando para uma página em branco!',
+                message: 'Ela não está mais no ar.',
             },
         }),
-        [replace, setPublishedData],
+        [replace, store, isStillOpen],
     )
 
     const mutate = useCallback(

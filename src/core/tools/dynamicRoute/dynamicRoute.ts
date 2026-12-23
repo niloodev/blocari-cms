@@ -22,9 +22,14 @@ import { Data } from '@measured/puck'
 export const verifySlug = async (
     requestedSlug: string,
 ): Promise<VerifySlugResponse | null> => {
-    const dynamicPages = await getPages(true)
+    // Sem adapters não há rota dinâmica: a consulta seria à toa.
+    const dynamicPages =
+        Object.keys(adapters).length > 0 ? await getPages(true) : []
 
     for (const dynamicPage of dynamicPages) {
+        // O adapter pode ter sido removido depois que a página foi publicada.
+        if (!Object.hasOwn(adapters, dynamicPage.dynamicAdaptor ?? '')) continue
+
         const dynamicParams = extractDynamicParams(
             requestedSlug,
             dynamicPage.slug,
@@ -62,7 +67,7 @@ export const verifySlug = async (
  * @param content - Conteúdo estático do Puck (Data)
  * @param dynamicParams - Parâmetros extraídos da URL (ex: { "ID-PRODUTO": "123" })
  * @param adapterKey - Chave do adapter a ser usado
- * @returns Conteúdo processado com valores reais
+ * @returns Conteúdo processado, ou null se o elemento não existe
  *
  * @example
  * convertStaticPayloadToDynamic(
@@ -76,7 +81,7 @@ export const convertStaticPayloadToDynamic = async (
     content: Data,
     dynamicParams: Record<string, string>,
     adapterKey: keyof typeof adapters,
-): Promise<Data> => {
+): Promise<Data | null> => {
     // Busca o adapter correspondente
     const adapter = adapters[adapterKey]
     if (!adapter)
@@ -98,10 +103,7 @@ export const convertStaticPayloadToDynamic = async (
 
     // Busca o elemento específico no adapter
     const mappedElement = await adapter.getMappedElementByMappedId(mappedId)
-    if (!mappedElement)
-        throw new Error(
-            `Elemento com ID ${mappedId} não encontrado no adaptador ${String(adapterKey)}`,
-        )
+    if (!mappedElement) return null
 
     // Extrai os nomes dos campos disponíveis no adapter
     const availableFields = adapter.availableMappedFields.map(field => field.id)

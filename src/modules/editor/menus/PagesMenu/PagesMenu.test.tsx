@@ -84,7 +84,7 @@ beforeEach(() => {
     } as unknown as EditorStore)
 
     vi.mocked(useEditorRouter).mockReturnValue({
-        push: vi.fn(),
+        replace: vi.fn(),
     } as unknown as ReturnType<typeof useEditorRouter>)
 
     vi.mocked(getPages).mockImplementation(
@@ -121,7 +121,7 @@ describe('Menus: PagesMenu', async () => {
     })
 
     it('should call handleSelectPage when add button is clicked', async () => {
-        const { push } = useEditorRouter()
+        const { replace } = useEditorRouter()
 
         render(<PagesMenu />)
 
@@ -131,11 +131,11 @@ describe('Menus: PagesMenu', async () => {
             fireEvent.click(addButton)
         })
 
-        expect(push).toHaveBeenCalledWith('/admin/editor')
+        expect(replace).toHaveBeenCalledWith('/admin/editor')
     })
 
     it('should ask before leaving a page with unsaved changes', async () => {
-        const { push } = useEditorRouter()
+        const { replace } = useEditorRouter()
         vi.mocked(usePageDraft).mockReturnValue({
             isDraft: true,
             hasUnsavedChanges: true,
@@ -143,12 +143,12 @@ describe('Menus: PagesMenu', async () => {
         render(<PagesMenu />)
 
         fireEvent.click(await screen.findByLabelText('Test 2'))
-        expect(push).not.toHaveBeenCalled()
+        expect(replace).not.toHaveBeenCalled()
 
         fireEvent.click(
             screen.getByRole('button', { name: 'Descartar e sair' }),
         )
-        expect(push).toHaveBeenCalledWith('/admin/editor?id=2')
+        expect(replace).toHaveBeenCalledWith('/admin/editor?id=2')
         vi.mocked(usePageDraft).mockReturnValue({
             isDraft: false,
             hasUnsavedChanges: false,
@@ -156,7 +156,7 @@ describe('Menus: PagesMenu', async () => {
     })
 
     it('should call handleSelectPage when page selected', async () => {
-        const { push } = useEditorRouter()
+        const { replace } = useEditorRouter()
         const { dispatch } = usePuck()
 
         render(<PagesMenu />)
@@ -174,7 +174,7 @@ describe('Menus: PagesMenu', async () => {
         })
 
         await waitFor(() => {
-            expect(push).toHaveBeenCalledWith(
+            expect(replace).toHaveBeenCalledWith(
                 `/admin/editor?id=${pages[0]._id}`,
             )
             expect(dispatch).toHaveBeenCalledWith({

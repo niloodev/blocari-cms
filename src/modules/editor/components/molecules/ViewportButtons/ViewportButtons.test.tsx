@@ -34,7 +34,7 @@ describe('Molecules: ViewportButtons', () => {
         const button = screen.getByRole('button', { name: viewports[0].label })
 
         expect(button).toBeInTheDocument()
-        expect(button).toHaveClass('bg-primary-100 text-primary')
+        expect(button).toHaveClass('bg-primary-100 text-primary-700')
     })
 
     it('should render corner buttons correctly', () => {

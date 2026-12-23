@@ -50,6 +50,7 @@ describe('Models: pageSchema', () => {
         ['semUnico', '/<ID>', false],
         ['desconhecido', '/<ID>', false],
         ['constructor', '/<ID>', false],
+        ['products', 'produtos/<ID-PRODUTO>', false],
     ])('should check adapter %s with %s', (dynamicAdaptor, slug, expected) =>
         expect(accepts({ dynamicAdaptor, slug })).toBe(expected),
     )

@@ -38,11 +38,9 @@ export function FloatingBlock({
             animate={{ scale: 1, rotate: [0, 8, -6, 0] }}
             transition={{
                 scale: { duration: 0.6, delay, type: 'spring' },
-                rotate: {
-                    duration: 6 + index,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                },
+                // Para antes de 5 s: movimento sem fim precisaria de um botão de
+                // pausa (WCAG 2.2.2).
+                rotate: { duration: 4 + index * 0.25, ease: 'easeInOut' },
             }}
         />
     )

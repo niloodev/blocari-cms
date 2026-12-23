@@ -26,15 +26,13 @@ const getContent = cache(async (slug: string) => {
     if (!result) return null
     if (!result.dynamicAdaptor) return result.page.content
 
-    try {
-        return await convertStaticPayloadToDynamic(
-            result.page.content,
-            result.dynamicParams ?? {},
-            result.dynamicAdaptor,
-        )
-    } catch {
-        return null
-    }
+    // Uma falha do adapter sobe como erro, e não como 404: assim o ISR mantém
+    // a última versão boa em vez de guardar a página como inexistente.
+    return convertStaticPayloadToDynamic(
+        result.page.content,
+        result.dynamicParams ?? {},
+        result.dynamicAdaptor,
+    )
 })
 
 const readContent = async (params: PageProps['params']) => {
@@ -62,5 +60,9 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: PageProps) {
-    return <RenderPage content={await readContent(params)} />
+    return (
+        <main>
+            <RenderPage content={await readContent(params)} />
+        </main>
+    )
 }

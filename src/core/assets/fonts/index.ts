@@ -2,7 +2,6 @@ import localFont from 'next/font/local'
 
 const poppins = localFont({
     src: [
-        { path: './poppins-400.woff2', weight: '400' },
         { path: './poppins-500.woff2', weight: '500' },
         { path: './poppins-600.woff2', weight: '600' },
         { path: './poppins-700.woff2', weight: '700' },

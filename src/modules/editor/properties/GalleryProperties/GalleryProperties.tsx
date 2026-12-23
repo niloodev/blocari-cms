@@ -114,7 +114,7 @@ export function GalleryProperties() {
                     <Button
                         type="submit"
                         size="md"
-                        className="flex-1 bg-primary text-foreground-50 mx-5"
+                        className="flex-1 bg-primary-700 text-white dark:text-background mx-5"
                         isDisabled={isSubmitting}
                         isLoading={isSubmitting}
                     >

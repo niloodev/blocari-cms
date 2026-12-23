@@ -24,6 +24,8 @@ export function FieldDynamicRoute({
         onValueChange,
     })
 
+    const hasAdapters = Object.keys(adapters).length > 0
+
     return (
         <PropertyContainer label={label}>
             <div className="space-y-3">
@@ -32,6 +34,7 @@ export function FieldDynamicRoute({
                         size="sm"
                         variant="solid"
                         aria-pressed={isDynamicRoute}
+                        isDisabled={!hasAdapters}
                         color={isDynamicRoute ? 'success' : 'default'}
                         onPress={() => {
                             handleValueChange(Object.keys(adapters)[0] || '')
@@ -51,6 +54,12 @@ export function FieldDynamicRoute({
                         Não
                     </Button>
                 </div>
+
+                {!hasAdapters && (
+                    <p className="text-sm text-foreground-600">
+                        Precisa de um adaptador registrado no projeto.
+                    </p>
+                )}
 
                 {isDynamicRoute && (
                     <Select

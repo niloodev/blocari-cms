@@ -22,8 +22,8 @@ describe('Molecules: ThemeToggle', () => {
     it('should render with default theme', () => {
         render(<ThemeToggle />)
 
-        expect(screen.getByLabelText('Toggle theme')).toBeInTheDocument()
-        expect(screen.getByLabelText('Toggle theme')).toHaveAttribute(
+        expect(screen.getByLabelText('Alternar tema')).toBeInTheDocument()
+        expect(screen.getByLabelText('Alternar tema')).toHaveAttribute(
             'data-theme',
             'light',
         )
@@ -38,7 +38,7 @@ describe('Molecules: ThemeToggle', () => {
 
         render(<ThemeToggle />)
 
-        expect(screen.getByLabelText('Toggle theme')).toHaveAttribute(
+        expect(screen.getByLabelText('Alternar tema')).toHaveAttribute(
             'data-theme',
             'dark',
         )
@@ -57,7 +57,7 @@ describe('Molecules: ThemeToggle', () => {
 
         render(<ThemeToggle />)
 
-        const button = screen.getByLabelText('Toggle theme')
+        const button = screen.getByLabelText('Alternar tema')
 
         act(() => {
             button.click()

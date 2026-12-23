@@ -7,12 +7,18 @@ import { useRouter } from 'next/navigation'
 import { useStore } from 'zustand'
 import { EditorRouterHook } from './editorSlice.types'
 
-export const useEditor = () => {
+/**
+ * O store em si, sem assinar mudanças. Use `getState()` depois de um `await`,
+ * quando os valores da renderização já podem estar velhos.
+ */
+export const useEditorStore = () => {
     const store = useContext(EditorStoreContext)
     if (!store)
         throw new Error('useEditor must be used within a EditorStoreProvider')
-    return useStore(store)
+    return store
 }
+
+export const useEditor = () => useStore(useEditorStore())
 
 export const useEditorRouter = (): EditorRouterHook => {
     const router = useRouter()

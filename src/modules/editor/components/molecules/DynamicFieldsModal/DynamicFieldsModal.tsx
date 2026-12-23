@@ -55,7 +55,7 @@ export function DynamicFieldsModal({
                                 key={field.id}
                                 variant="flat"
                                 color="primary"
-                                className="h-auto p-4 text-left justify-start"
+                                className="h-auto p-4 text-left justify-start text-primary-700"
                                 onPress={() => onSelect(`<${field.id}>`)}
                             >
                                 <div className="flex flex-col items-start gap-1">

@@ -1,7 +1,7 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import { z } from 'zod'
 import {
     MAX_CREDENTIAL_LENGTH,
@@ -49,7 +49,8 @@ export const login = async (
 
     clearLoginFailures(client)
     await startSession(config)
-    redirect('/admin/editor')
+    // Sem o login no histórico, o Voltar não sai do editor sem avisar.
+    redirect('/admin/editor', RedirectType.replace)
 }
 
 export const logout = async (): Promise<void> => {

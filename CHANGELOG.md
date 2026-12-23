@@ -14,12 +14,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Decorative animations end within 5 seconds and the Hero highlight has enough contrast.
+- A 404 page in Portuguese.
 - **External images are no longer optimized unless their host is in `IMAGE_HOSTS`.**
 - Next 15.5.31, sharp 0.35 and Mongoose 8.24.
 - One Dockerfile that builds the app once instead of on every start; MongoDB pinned to 8.2 and bound to localhost.
 - Fonts are served from the repository; the build no longer needs Google Fonts.
 
-- **Docker publishes the site on `127.0.0.1`; set `NEXT_BIND=0.0.0.0` to expose it without a proxy.**
+- **Docker publishes the site on `127.0.0.1`: a proxy in front of it is required, see `docs/DEPLOY.md` (`NEXT_BIND` changes the address).**
 - Node 24 in Docker and CI.
 - The public page loads 139 KB of JavaScript instead of 595 KB, and its texts are visible before it runs.
 - Animations respect `prefers-reduced-motion`; the primary button is darker, for contrast.
@@ -34,6 +36,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Coming back to a page no longer brings old nested blocks, which publishing would have saved over the new ones.
+- A slow save no longer changes the page or image opened in the meantime.
 - Database passwords with special characters work in the separate `MONGO_*` variables; an unknown `TYPE` stops the server with a clear error.
 - Keyboard focus is visible, and the editor's inputs and buttons have accessible names and states.
 - Buttons can be dropped into an empty Hero, and its glow is centered.

@@ -26,8 +26,13 @@ fi
 
 echo "📦 Restaurando backup do MongoDB..."
 
-if ! docker compose exec -T db sh -c 'mongorestore --archive --gzip \
-    --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+# A senha vai por um arquivo temporário no contêiner: como argumento, ela
+# apareceria na lista de processos.
+if ! docker compose exec -T db sh -c 'umask 077; config="$(mktemp)"; trap "rm -f $config" EXIT
+    printf "password: \"%s\"\n" "$(printf "%s" "$MONGO_INITDB_ROOT_PASSWORD" |
+        sed "s/[\\\\\"]/\\\\&/g")" > "$config"
+    mongorestore --archive --gzip \
+    --username "$MONGO_INITDB_ROOT_USERNAME" --config "$config" \
     --authenticationDatabase admin' < "${DUMP_FILE}"; then
     echo "❌ Falha ao restaurar o backup."
     exit 1

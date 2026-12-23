@@ -53,7 +53,7 @@ export const StyledBadge = styled(m.span)<{
         height: 8px;
         border-radius: 50%;
         background-color: currentColor;
-        animation: ${pulse} 2s infinite;
+        animation: ${pulse} 2s 2;
 
         @media (prefers-reduced-motion: reduce) {
             animation: none;

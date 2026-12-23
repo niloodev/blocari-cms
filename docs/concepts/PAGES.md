@@ -34,13 +34,13 @@ Slug and adapter invariants: `docs/DOMAIN.md`. Actions and envelope: `docs/API.m
 
 | Flow | Path |
 |---|---|
-| Public page | `page.tsx` -> `verifySlug` -> `convertStaticPayloadToDynamic` (dynamic only) -> `RenderPage` (`BLOCKS.md`). `getContent` is wrapped in React `cache`, so metadata and page share one read: two queries |
+| Public page | `page.tsx` -> `verifySlug` -> `convertStaticPayloadToDynamic` (dynamic only) -> `RenderPage` (`BLOCKS.md`). `getContent` is wrapped in React `cache`, so metadata and page share one read: one query without adapters, two with them |
 | Write | `usePageMutation` -> controller -> `pageSchema` -> model -> `revalidatePages` |
 | Mode | `pages.ts` -> `typeSwitcher` -> `standalone/` or `api/` (every method throws) |
 | Sitemap | `sitemap.ts` -> model `getPages` -> drops slugs with `<`; returns `[]` when the database fails |
 
 - **ISR**: `generateStaticParams` returns `[]`, so routes are generated on the first visit; `revalidate = 72000` (20 h).
-- **Resolution order**: `verifySlug` lists the dynamic pages, the first pattern that matches is loaded by id, then looks for the exact static slug, then `null` -> `notFound()`.
+- **Resolution order**: `verifySlug` lists the dynamic pages (skipped without adapters; pages of a removed adapter are ignored), the first pattern that matches is loaded by id, then looks for the exact static slug, then `null` -> `notFound()`.
 - **Revalidation**: static pages revalidate their own slugs; if any page involved is dynamic, `revalidatePath('/', 'layout')` clears everything.
 - **Placeholders**: `processValueRecursively` walks the whole content, root props included, so SEO fields accept placeholders. Unknown fields stay as typed; `null` becomes an empty string.
 - **Formats**: `currency`, `number`, `uppercase`, `lowercase`, `capitalize`; for arrays `join`, `join-dash`, `count`, `first`, `last`.
@@ -55,7 +55,7 @@ Follow `description`, which touches every place:
 1. `src/core/models/pages/pages.schemas.ts`: add to `basePageSchema` and export a `descriptionSchema` for the editor input. `IPage` is inferred.
 2. `src/core/models/pages/standalone/standalone.schemas.ts`: add to the Mongoose schema with a default. Mongoose silently drops fields missing here.
 3. `src/core/models/pages/standalone/standalone.ts`: add to `toResponse` and `toDocument`.
-4. `src/modules/editor/editor.config.tsx`: `rootFields` (label, type, validator) and `rootDefaultProps`.
+4. `src/modules/editor/editor.config.tsx`: `rootFields` (label, type, validator); its default goes in `rootDefaultProps` (`editor.defaults.ts`).
 5. `src/modules/editor/hooks/usePageMutation/usePageMutation.ts`: the `payload` in `mutate` and the reset object in `delete`.
 6. `src/app/[[...slug]]/page.tsx`: `generateMetadata`, if it affects SEO. Read from `rootProps`.
 7. Tests: `editor.test.tsx` (its mock lists each field schema), `usePageMutation.test.ts`, `pages.test.ts`, `standalone.test.ts`.
@@ -79,12 +79,11 @@ No adapter ships with the repo. The mock in `src/modules/editor/hooks/useAdaptor
 - `updatedAt` is missing on pages saved before 2026-12-22; the sitemap omits the date.
 - Next compares two clocks to expire the ISR cache. On a machine whose clock jumps, such as WSL after sleep, a production build can keep an old page after a save: restart the server. Development mode has no such cache.
 - A dynamic page hides static siblings: with `/products/<ID>`, the static `/products/new` is never reached.
-- Any error in the adapter, including its source being down, renders a 404.
+- An adapter that returns `null` gives a 404. One that throws gives an error, and ISR keeps serving the last good version: do not swallow source failures into `null`.
 - Changes in the adapter's source do not revalidate pages; they wait for the ISR window or a save.
 - An empty `TYPE` means `standalone`; an unknown one stops the server with an error. It is read once, at module load.
 - `core/tools/index.ts` and the page models import each other through `dynamicRoute`. Keep `typeSwitcher` as its first export.
 - `connectDB` does not reconnect after `disconnectDB`: the old client is kept.
-- `getUniqueFieldFromAdapter` and `validateDynamicRoute` (`adapters.utils.ts`) are not used anywhere.
 
 ## Tests
 
@@ -94,7 +93,8 @@ No adapter ships with the repo. The mock in `src/modules/editor/hooks/useAdaptor
 | `models/pages/standalone/standalone.test.ts` | `connectDB` and `./standalone.schemas`; no real database |
 | `services/mongodb/mongodb.test.ts` | `mongoose`, with `vi.resetModules()` and a dynamic import to reset the client |
 | `typeSwitcher.test.ts` | `process.env.TYPE` |
-| `RenderPage.test.tsx` | `editor.config` and Puck `Render` |
+| `RenderPage.test.tsx` | nothing: compares our HTML with Puck's real `Render` |
+| `dynamicRoute.test.ts` | `@/core/models/pages` and `@/adapters` |
 
 - For adapters: `vi.mock('@/adapters', () => ({ adapters: { ... } }))`.
-- Not covered: `dynamicRoute`, `revalidatePages`, `adapters.utils`, `sitemap`, `robots`, `page.tsx`. Changing one of them means adding its first test.
+- Not covered: `robots`, `page.tsx`. Changing one of them means adding its first test.

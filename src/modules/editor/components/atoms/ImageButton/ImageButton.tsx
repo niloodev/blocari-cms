@@ -6,6 +6,7 @@ export function ImageButton({
     name,
     image,
     selected,
+    isPressed,
     onPress,
 }: ImageButtonProps) {
     return (
@@ -15,6 +16,7 @@ export function ImageButton({
             onPress={onPress}
             isDisabled={selected}
             aria-label={name}
+            aria-pressed={isPressed}
         >
             <Image
                 src={image.src}

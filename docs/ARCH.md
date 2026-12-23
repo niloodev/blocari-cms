@@ -65,5 +65,5 @@ Reference scale: 500 pages, 500 images, 60 blocks on one page. JS as reported by
 | Metric | Target | Measured |
 |---|---|---|
 | First-load JS, public page (gzip) | 150 KB | 139 KB (595 KB before 2026-12-22) |
-| Queries per ISR generation | 2 | 2 |
+| Queries per ISR generation | 2 | 1 (2 with adapters) |
 | List responses | 100 KB | pending |

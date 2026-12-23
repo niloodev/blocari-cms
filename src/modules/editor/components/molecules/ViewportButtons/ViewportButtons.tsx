@@ -31,7 +31,7 @@ export function ViewportButtons() {
                             ${isFirst ? 'rounded-tr-none rounded-br-none' : ''}
                             ${isLast ? 'rounded-tl-none rounded-bl-none' : ''}
                             ${!isFirst && !isLast ? 'rounded-none' : ''}
-                            ${isSelected ? 'bg-primary-100 text-primary' : ''}
+                            ${isSelected ? 'bg-primary-100 text-primary-700' : ''}
                         `}
                         >
                             {viewport.icon && (

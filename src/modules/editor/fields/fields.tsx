@@ -28,6 +28,7 @@ export const customFields: CustomFields<CustomFieldType[]> = {
             value={value}
             onValueChange={onChange}
             label={field.label}
+            validator={field.validator}
         />
     ),
     'dynamic-adaptor': ({ value, onChange, field }) => (
@@ -51,6 +52,7 @@ export const customFields: CustomFields<CustomFieldType[]> = {
             value={value}
             onValueChange={onChange}
             label={field.label}
+            validator={field.validator}
         />
     ),
 }

@@ -1,8 +1,11 @@
 // @vitest-environment node
 import { GET } from './route'
-import { getImageData } from '@/core/models/images'
+import { getImageById, getImageData } from '@/core/models/images'
 
-vi.mock('@/core/models/images', () => ({ getImageData: vi.fn() }))
+vi.mock('@/core/models/images', () => ({
+    getImageById: vi.fn(),
+    getImageData: vi.fn(),
+}))
 
 const image = { data: 'QUJD', mimeType: 'image/png', version: '5' }
 const get = (headers = {}) =>
@@ -25,11 +28,17 @@ describe('GET /api/images/[id]', () => {
         expect(response.headers.get('cache-control')).not.toContain('immutable')
     })
 
-    it('should answer 304 until the image changes', async () => {
-        vi.mocked(getImageData).mockResolvedValue(image)
+    it('should answer 304 without reading the file until the image changes', async () => {
+        const stored = { _id: '1', name: 'a', src: '/api/images/1' }
+        vi.mocked(getImageData).mockClear()
+        vi.mocked(getImageById).mockResolvedValue({ ...stored, version: '5' })
         const headers = { 'if-none-match': '"1-5"' }
-        expect((await get(headers)).status).toBe(304)
+        const notModified = await get(headers)
+        expect(notModified.status).toBe(304)
+        expect(notModified.headers.get('etag')).toBe('"1-5"')
+        expect(getImageData).not.toHaveBeenCalled()
 
+        vi.mocked(getImageById).mockResolvedValue({ ...stored, version: '6' })
         vi.mocked(getImageData).mockResolvedValue({ ...image, version: '6' })
         expect((await get(headers)).status).toBe(200)
     })

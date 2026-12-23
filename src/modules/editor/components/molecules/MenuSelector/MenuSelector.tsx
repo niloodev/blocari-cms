@@ -23,7 +23,7 @@ export function MenuSelector() {
                             closeDelay={0}
                         >
                             <Button
-                                className={`${item.title == selectedMenu.title ? 'text-primary' : ''}`}
+                                className={`${item.title == selectedMenu.title ? 'text-primary-700' : ''}`}
                                 onPress={() => setSelectedMenu(item)}
                                 isDisabled={item.disabled}
                                 variant="light"

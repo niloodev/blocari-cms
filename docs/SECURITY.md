@@ -22,6 +22,8 @@
 | `mongodb` 6 driver advisory on SRV records | only affects `mongodb+srv://` in `MONGO_URL`; the fix needs Mongoose 9 | using Atlas or upgrading Mongoose |
 | `zod` 3 advisory on size-constrained collections | no schema constrains a collection by size | upgrading to Zod 4 or adding one |
 | Login limit in memory | one process; resets on restart | running more than one instance |
+| Login limit needs a proxy that sets `X-Forwarded-For` | exposed directly, a caller forges the address and gets unlimited attempts; the site binds to `127.0.0.1` by default | someone must run without a proxy |
+| Every address that answers 404 is stored in the ISR cache, on disk | that is how Next keeps ISR fast; recreating the container clears it; limit request rate at the proxy | the disk fills up |
 | No total login limit | it would let anyone lock the admin out; use a long password | several clients attacking at once |
 | Logout only clears the cookie | a copied token lasts up to 12 h; changing the password or `AUTH_SECRET` ends it | several admins |
 | The optimizer follows redirects of an allowed host | only hosts the owner chose are fetched | allowing a host with open redirects |

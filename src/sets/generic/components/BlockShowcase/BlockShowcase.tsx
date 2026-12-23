@@ -53,8 +53,8 @@ export function BlockShowcase({
                             rotate: { duration: 0.7, delay: index * 0.15 },
                             scale: { duration: 0.7, delay: index * 0.15 },
                             y: {
-                                duration: 3 + index,
-                                repeat: Infinity,
+                                // Para antes de 5 s (WCAG 2.2.2).
+                                duration: 3 + index * 0.3,
                                 ease: 'easeInOut',
                                 delay: 0.8 + index * 0.2,
                             },

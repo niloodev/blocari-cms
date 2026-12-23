@@ -85,7 +85,7 @@ The controller needs no change. The field does not reach pages: the pickers stor
 
 ## Gotchas
 
-- A replaced image takes up to a minute to appear on the site.
+- A replaced image takes up to a minute to appear on the site, and a browser that already had it may show the old one once more while it refreshes.
 - SVGs uploaded by old versions are still served, but `next/image` refuses to optimize them: `imagePreview` marks them `unoptimized`. The pages menu has only the path of the OG image, so an SVG there shows no thumbnail.
 - There is no delete: `deleteButton` in the constants is unused. The drag and drop text has no handler behind it.
 

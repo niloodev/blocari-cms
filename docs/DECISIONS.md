@@ -26,3 +26,7 @@ Every product or architecture decision, with its date and reason. To change one,
 | 20 | 2026-12-22 | Public pages fill missing props with `defaultProps` | the page matches what the editor shows |
 | 21 | 2026-12-22 | The primary button is `#b83636` | white text on `#e55b5b` has a contrast of 3.6:1, below AA |
 | 22 | 2026-12-22 | Error catalogs live next to the models | models raise them; controllers sit above and may import down |
+| 23 | 2026-12-22 | Decorative animations stop within 5 seconds | endless motion needs a pause control (WCAG 2.2.2) |
+| 24 | 2026-12-22 | An adapter failure is an error, not a 404 | ISR keeps the last good page instead of caching it as missing |
+| 25 | 2026-12-22 | Switching pages in the editor replaces the history entry | Back between pages would drop a draft without asking |
+| 26 | 2026-12-22 | Puck's `registerZone` is patched | its cache brought old nested blocks back after switching pages |

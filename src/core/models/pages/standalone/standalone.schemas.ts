@@ -29,6 +29,7 @@ export const pagesSchema = new Schema<IPageDocument>(
         },
         dynamicAdaptor: {
             type: String,
+            index: true,
             required: false,
             default: '',
         },

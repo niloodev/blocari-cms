@@ -46,7 +46,12 @@ export function FieldArray({ field, value, onChange }: FieldArrayProps) {
                         ),
                     )}
                 </SortableContext>
-                <Button onPress={handleAdd} color="primary" variant="faded">
+                <Button
+                    onPress={handleAdd}
+                    color="primary"
+                    variant="faded"
+                    aria-label="Adicionar item"
+                >
                     <PlusIcon />
                 </Button>
             </PropertyContainer>

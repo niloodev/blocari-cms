@@ -27,4 +27,10 @@ describe('Fields: FieldImages', () => {
         fireEvent.click(screen.getByLabelText('Editar campo dinâmico'))
         expect(screen.getByText('modal dinâmico')).toBeInTheDocument()
     })
+
+    it('should show the message of the validator', () => {
+        const validator = () => ({ valid: false, message: 'Endereço longo' })
+        render(<FieldImages value="/a.png" validator={validator} />)
+        expect(screen.getByText('Endereço longo')).toBeInTheDocument()
+    })
 })

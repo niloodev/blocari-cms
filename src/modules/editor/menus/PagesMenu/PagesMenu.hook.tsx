@@ -13,7 +13,7 @@ import { usePageDraft } from '@/modules/editor/hooks'
 import { usePuck } from '@measured/puck'
 
 export function usePagesMenu() {
-    const { push } = useEditorRouter()
+    const { replace } = useEditorRouter()
     const { dispatch } = usePuck()
     const { publishedData } = useEditor()
     const { hasUnsavedChanges } = usePageDraft()
@@ -73,6 +73,7 @@ export function usePagesMenu() {
     }, [
         stringParams,
         publishedData?.content?.root?.props?.title,
+        publishedData?.opengraphImage,
         debouncedSearch,
     ])
 
@@ -86,11 +87,12 @@ export function usePagesMenu() {
                         itemSelector: null,
                     },
                 })
-                if (pageId) push(`/admin/editor?id=${pageId}`)
-                else push('/admin/editor')
+                // `replace`: o Voltar do navegador entre páginas do editor
+                // descartaria o rascunho sem perguntar.
+                replace(pageId ? `/admin/editor?id=${pageId}` : '/admin/editor')
             })
         },
-        [push, setOptimisticPublishedData, dispatch],
+        [replace, setOptimisticPublishedData, dispatch],
     )
 
     const handleSelectPage = useCallback(

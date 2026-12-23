@@ -16,7 +16,10 @@ vi.mock('next/headers', () => ({
     headers: async () => new Headers({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }),
 }))
 const redirect = vi.hoisted(() => vi.fn())
-vi.mock('next/navigation', () => ({ redirect }))
+vi.mock('next/navigation', () => ({
+    redirect,
+    RedirectType: { replace: 'replace' },
+}))
 
 const form = (user: string, password: string) => {
     const data = new FormData()
@@ -41,7 +44,7 @@ describe('Controllers: auth', () => {
         await login(null, form('admin', 'senha'))
         expect(service.startSession).toHaveBeenCalled()
         expect(service.clearLoginFailures).toHaveBeenCalledWith('2.2.2.2')
-        expect(redirect).toHaveBeenCalledWith('/admin/editor')
+        expect(redirect).toHaveBeenCalledWith('/admin/editor', 'replace')
     })
 
     it('should refuse and record wrong credentials', async () => {

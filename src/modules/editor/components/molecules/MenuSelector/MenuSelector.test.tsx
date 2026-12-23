@@ -52,6 +52,6 @@ describe('Molecules: MenuSelector', () => {
 
         const button = screen.getByLabelText(menus[1][0].title)
 
-        expect(button).toHaveClass('text-primary')
+        expect(button).toHaveClass('text-primary-700')
     })
 })

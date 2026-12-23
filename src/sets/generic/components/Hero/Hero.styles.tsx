@@ -112,7 +112,7 @@ export const StyledTitle = styled(m.h1)`
     margin: 0;
 
     & span {
-        color: #e55b5b;
+        color: #b23636;
     }
 `
 

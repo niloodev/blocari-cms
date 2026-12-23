@@ -22,8 +22,13 @@ echo "📦 Criando backup do MongoDB..."
 TMP_FILE="$(mktemp ./db/dump.XXXXXX)"
 trap 'rm -f "${TMP_FILE}"' EXIT
 
-if ! docker compose exec -T db sh -c 'mongodump --archive --gzip --db "$1" \
-    --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+# A senha vai por um arquivo temporário no contêiner: como argumento, ela
+# apareceria na lista de processos.
+if ! docker compose exec -T db sh -c 'umask 077; config="$(mktemp)"; trap "rm -f $config" EXIT
+    printf "password: \"%s\"\n" "$(printf "%s" "$MONGO_INITDB_ROOT_PASSWORD" |
+        sed "s/[\\\\\"]/\\\\&/g")" > "$config"
+    mongodump --archive --gzip --db "$1" \
+    --username "$MONGO_INITDB_ROOT_USERNAME" --config "$config" \
     --authenticationDatabase admin' sh "${MONGO_DB}" > "${TMP_FILE}"; then
     echo "❌ Falha ao criar o backup. O arquivo anterior foi mantido."
     exit 1
