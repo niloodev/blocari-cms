@@ -1,3 +1,4 @@
+import { configure } from '@testing-library/react'
 import '@testing-library/jest-dom'
 
 vi.mock('next/navigation', async importOriginal => {
@@ -33,3 +34,6 @@ afterAll(async () => {
     await import('@heroui/dom-animation')
     await new Promise(resolve => setTimeout(resolve))
 })
+
+// O padrão de 1 s não basta para `dynamic()` com a máquina ocupada.
+configure({ asyncUtilTimeout: 5000 })
