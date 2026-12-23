@@ -21,6 +21,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Docker publishes the site on `127.0.0.1`; set `NEXT_BIND=0.0.0.0` to expose it without a proxy.**
 - Node 24 in Docker and CI.
+- The public page loads 139 KB of JavaScript instead of 595 KB, and its texts are visible before it runs.
+- Animations respect `prefers-reduced-motion`; the primary button is darker, for contrast.
 - The initial database content moved from `db/dump.gz` to `db/seed.gz`; `dump_restore.sh` accepts a file.
 - Uploads accept JPEG, PNG, WebP, AVIF and GIF up to 10 MB; the file's content is checked. SVG is refused.
 - `/admin` and `/api` are no longer accepted as page routes.
@@ -28,6 +30,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Buttons can be dropped into an empty Hero, and its glow is centered.
+- The canonical address and the absolute Open Graph image reach the page.
 - Uploading an image or publishing no longer discards the draft, and undo no longer brings back another page.
 - Editing an image keeps its alternative text and title.
 - Field validators, `color` labels and non-text `select` values reach the custom fields.

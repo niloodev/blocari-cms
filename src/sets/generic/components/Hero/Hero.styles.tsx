@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import styled from 'styled-components'
 
 export const StyledHero = styled.section`
@@ -20,13 +20,14 @@ export const StyledHero = styled.section`
 `
 
 /* Glow suave atrás do conteúdo */
-export const StyledGlow = styled(motion.div)`
+export const StyledGlow = styled(m.div)`
     position: absolute;
-    top: 30%;
-    left: 50%;
-    width: clamp(320px, 45vw, 620px);
-    height: clamp(320px, 45vw, 620px);
-    transform: translate(-50%, -50%);
+    --size: clamp(320px, 45vw, 620px);
+    /* Centralizado sem transform, que a animação sobrescreve. */
+    top: calc(30% - var(--size) / 2);
+    left: calc(50% - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
 
     background: radial-gradient(
         circle,
@@ -39,7 +40,7 @@ export const StyledGlow = styled(motion.div)`
 `
 
 /* Bloco decorativo flutuante (remete ao logo do Blocari) */
-export const StyledFloatingBlock = styled(motion.div)<{
+export const StyledFloatingBlock = styled(m.div)<{
     $color: string
     $size: number
     $top: string
@@ -61,9 +62,10 @@ export const StyledFloatingBlock = styled(motion.div)<{
     }
 `
 
-export const StyledContent = styled(motion.div)`
+export const StyledContent = styled(m.div)`
     position: relative;
     z-index: 5;
+    width: 100%;
     max-width: 860px;
     display: flex;
     flex-direction: column;
@@ -71,7 +73,7 @@ export const StyledContent = styled(motion.div)`
     gap: 24px;
 `
 
-export const StyledEyebrow = styled(motion.span)`
+export const StyledEyebrow = styled(m.span)`
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -100,7 +102,7 @@ export const StyledEyebrow = styled(motion.span)`
     }
 `
 
-export const StyledTitle = styled(motion.h1)`
+export const StyledTitle = styled(m.h1)`
     font-family: var(--font-poppins);
     font-weight: 700;
     font-size: clamp(40px, 7vw, 76px);
@@ -114,7 +116,7 @@ export const StyledTitle = styled(motion.h1)`
     }
 `
 
-export const StyledSubtitle = styled(motion.p)`
+export const StyledSubtitle = styled(m.p)`
     font-family: var(--font-rubik);
     font-size: clamp(16px, 2.2vw, 20px);
     line-height: 1.6;
@@ -123,7 +125,9 @@ export const StyledSubtitle = styled(motion.p)`
     margin: 0;
 `
 
-export const StyledActions = styled(motion.div)`
+export const StyledActions = styled(m.div)`
+    /* Sem largura, a zona vazia não recebe blocos no editor. */
+    width: 100%;
     margin-top: 12px;
     display: flex;
     flex-wrap: wrap;

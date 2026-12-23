@@ -22,3 +22,6 @@ Every product or architecture decision, with its date and reason. To change one,
 | 16 | 2026-12-22 | Docker publishes the site on `127.0.0.1` by default (`NEXT_BIND`) | the port would answer without TLS next to the proxy |
 | 17 | 2026-12-22 | Node 24 in Docker, CI and `.nvmrc` | Node 20 reached its end of life in April 2026 |
 | 18 | 2026-12-22 | The editor store is read without selectors | `usePuck` re-renders the same components on every change anyway |
+| 19 | 2026-12-22 | The public page has its own block renderer (`modules/site`) | Puck's `Render` ships the editor and its drag and drop to every visitor |
+| 20 | 2026-12-22 | Public pages fill missing props with `defaultProps` | the page matches what the editor shows |
+| 21 | 2026-12-22 | The primary button is `#b83636` | white text on `#e55b5b` has a contrast of 3.6:1, below AA |

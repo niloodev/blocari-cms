@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import styled, { css, keyframes } from 'styled-components'
 
 const pulse = keyframes`
@@ -7,7 +7,7 @@ const pulse = keyframes`
     100% { box-shadow: 0 0 0 0 transparent; opacity: 1; }
 `
 
-export const StyledBadge = styled(motion.span)<{
+export const StyledBadge = styled(m.span)<{
     $tone: 'primary' | 'neutral' | 'dark'
 }>`
     display: inline-flex;
@@ -54,5 +54,9 @@ export const StyledBadge = styled(motion.span)<{
         border-radius: 50%;
         background-color: currentColor;
         animation: ${pulse} 2s infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
     }
 `

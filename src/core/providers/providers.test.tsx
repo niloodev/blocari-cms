@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { GlobalProviders, AdminProviders } from './providers'
+import { GlobalProviders } from './providers'
+import { AdminProviders } from './AdminProviders'
 
 vi.mock('next-themes', () => ({
     ThemeProvider: ({ children }: { children: React.ReactNode }) => (

@@ -21,8 +21,8 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 |---|---|---|
 | What it is | our UI for a type Puck already has | a type Puck does not know |
 | Types | `text`, `number`, `select`, `radio`, `array`, `object` | `color`, `images`, `collection-images`, `dynamic-adaptor`, `adaptor` |
-| How Puck gets it | plugin override in `editor.config.tsx` | `setupFields` rewrites it to `{ ...field, type: 'custom', render }` |
-| Needs `setupFields` | no | yes |
+| How Puck gets it | plugin override in `editor.config.tsx` | `resolveCustomFields`, called in `editor.config.tsx`, rewrites it to `{ ...field, type: 'custom', render }` |
+| Needs `setupFields` | no | for the types only |
 | Field config that arrives | all of it (`options`, `validator`, `arrayFields`) | all of it |
 | Inside `array` / `object` | yes | no |
 
@@ -37,7 +37,7 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 **Render flow**
 
 - Native: `X.fields.ts` -> `setupFields` (unchanged) -> Puck `AutoField` -> `fieldTypes[type]` -> `FieldX`
-- Custom: `X.fields.ts` -> `setupFields` (swaps in `render`) -> Puck `AutoField` -> `customFields[type]` -> `FieldX`
+- Custom: `X.fields.ts` -> `resolveBlocks` (swaps in `render`) -> Puck `AutoField` -> `customFields[type]` -> `FieldX`
 - `fields.tsx` is the only place that adapts Puck's `onChange` to the component's own prop (`onValueChange`, `onSelectionChange`).
 - Used outside Puck: `FieldText` and `FieldFiles` in `TypographyProperties` and `GalleryProperties`. `FieldFiles` is in no registry and takes `files` plus a state setter.
 
@@ -81,10 +81,10 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 **Custom type** (Puck does not have it). Copy `FieldAdaptors`, or `FieldImages` if it opens a modal.
 
 1. Create `fields/FieldX/` as above.
-2. In `fields.tsx`, add the name to the `CustomFields<[...]>` tuple and the renderer to `customFields`. `ExtendedField` picks up the type from there.
-3. Read `validator`, `options` or any other config from `field`: `setupFields` forwards all of it.
-4. Declare the block's fields with `setupFields<Props>({...})`, not a bare `Fields<Props>` object (`Flex.fields.ts` does the latter and can only use native types). Example: `accent` in `FeatureCard.fields.ts`.
-5. Add tests as above, plus one in `setupFields.test.ts` if you changed what it forwards.
+2. In `fields.tsx`, add the renderer to `customFields`, and the name to `CustomFieldType` in `setupFields.types.ts`; each fails to compile without the other.
+3. Read `validator`, `options` or any other config from `field`: all of it arrives.
+4. Declare the block's fields with `setupFields<Props>({...})`, not a bare `Fields<Props>` object. Example: `accent` in `FeatureCard.fields.ts`.
+5. Add tests as above.
 
 ## Gotchas
 

@@ -31,12 +31,12 @@ export function Button({
     size,
     icon,
     newTab,
+    puck: { isEditing },
 }: ButtonProps) {
     return (
         <StyledButton
             href={href || '#'}
-            role="link"
-            hrefLang="pt-br"
+            isEditing={isEditing}
             target={newTab === 'yes' ? '_blank' : undefined}
             rel={newTab === 'yes' ? 'noopener noreferrer' : undefined}
             $variant={variant}

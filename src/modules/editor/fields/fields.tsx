@@ -1,5 +1,6 @@
 import { Plugin } from '@measured/puck'
 import { CustomFields } from './fields.types'
+import { CustomFieldType } from '@/shared/tools/setupFields/setupFields.types'
 
 import { FieldText } from './FieldText'
 import { FieldNumber } from './FieldNumber'
@@ -13,9 +14,7 @@ import { FieldAdaptors } from './FieldAdaptors'
 import { FieldCollectionImages } from './FieldCollectionImages'
 import { FieldObject } from './FieldObject'
 
-export const customFields: CustomFields<
-    ['color', 'images', 'dynamic-adaptor', 'adaptor', 'collection-images']
-> = {
+export const customFields: CustomFields<CustomFieldType[]> = {
     'color': ({ value, onChange, field }) => (
         <FieldColor
             value={value}

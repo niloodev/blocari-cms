@@ -1,16 +1,17 @@
-import { Fields } from '@measured/puck'
+import { setupDefaultFields, setupFields } from '@/shared/tools'
+import { PuckComponentProps } from '@/shared/tools/setupFields/setupFields.types'
 
-export interface WrapperProps {
+export interface WrapperProps extends PuckComponentProps {
     maxWidth: number
 }
 
-export const fields: Fields<WrapperProps> = {
+export const fields = setupFields<WrapperProps>({
     maxWidth: {
         label: 'Largura Máxima',
         type: 'number',
     },
-}
+})
 
-export const defaultProps: WrapperProps = {
+export const defaultProps = setupDefaultFields<WrapperProps>({
     maxWidth: 1200,
-}
+})

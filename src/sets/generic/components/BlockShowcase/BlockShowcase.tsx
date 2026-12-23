@@ -31,14 +31,12 @@ export function BlockShowcase({
                         $w={block.w}
                         $h={block.h}
                         initial={{
-                            opacity: 0,
                             x: block.from.x,
                             y: block.from.y,
                             rotate: -25,
                             scale: 0.5,
                         }}
                         whileInView={{
-                            opacity: 1,
                             x: 0,
                             y: [0, -8, 0],
                             rotate: 0,
@@ -46,7 +44,6 @@ export function BlockShowcase({
                         }}
                         viewport={{ once: true, amount: 0.5 }}
                         transition={{
-                            opacity: { duration: 0.5, delay: index * 0.15 },
                             x: {
                                 duration: 0.7,
                                 delay: index * 0.15,
@@ -68,8 +65,8 @@ export function BlockShowcase({
 
             {caption && (
                 <StyledCaption
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ y: 16 }}
+                    whileInView={{ y: 0 }}
                     viewport={{ once: true, amount: 0.6 }}
                     transition={{ duration: 0.5, delay: 0.4 }}
                 >

@@ -33,13 +33,13 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 - Set the menu's `menu` and `properties` to export names of `menus/index.ts` and `properties/index.ts`; `editor.types.ts` type-checks them.
 - `Menu.title` is unique: `MenuSelector` uses it as key and as the active test.
 - `Puck.Fields`, `Puck.Outline`, `Puck.Components` and `Puck.Preview` are used as parts; the default Puck layout is never rendered.
-- `ViewportStyledInjection` (the `iframe` override) sends styled-components CSS into the preview. Without it, blocks render unstyled there.
+- `ViewportStyledInjection` (the `iframe` override) sends styled-components CSS and the animation engine into the preview. Without it, blocks render unstyled and still.
 
 ## Implementation
 
 **Tree:** `src/app/admin/editor/page.tsx` -> `EditorPage` (server, `?id=`) -> `EditorStoreProvider` -> `EditorPageClient` -> `DndContext` -> `PuckWrapper` -> `Header`, `MenusSidebar`, `Preview`, `PropertiesSidebar`, `CustomDragOverlay`.
 
-**Config:** `editor.config.tsx` has `config` (root fields + `sets`), `plugins` (UI overrides) and `uiConfig`; `editor.constants.tsx` has `menus`, `viewports` and `defaultMenu`. `RenderPage` uses the same `config` on the public site.
+**Config:** `editor.config.tsx` has `config` (root fields + `sets`), `plugins` (UI overrides) and `uiConfig`; `editor.constants.tsx` has `menus`, `viewports` and `defaultMenu`. The public site renders `sets` directly and never imports this config.
 
 **Load -> edit -> publish -> switch:**
 

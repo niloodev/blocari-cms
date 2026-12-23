@@ -40,9 +40,8 @@ export function FeatureCard({
         <StyledFeatureCard
             ref={isEditing ? dragRef : null}
             $accent={accent || '#e55b5b'}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ y: 30 }}
             whileInView={{
-                opacity: 1,
                 y: 0,
                 transition: {
                     duration: 0.45,

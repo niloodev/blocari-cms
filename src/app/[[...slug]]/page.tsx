@@ -1,14 +1,15 @@
+import { cache } from 'react'
+import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { RenderPage } from '@/modules/editor/components/pages'
+import { RenderPage } from '@/modules/site/components/pages/RenderPage'
 import { convertStaticPayloadToDynamic, verifySlug } from '@/core/tools'
-import { Data } from '@measured/puck'
 import { IPage } from '@/core/models/pages'
 
 export const revalidate = 72000
 
 interface PageProps {
     params: Promise<{
-        slug: string[]
+        slug?: string[]
     }>
 }
 
@@ -16,65 +17,50 @@ export async function generateStaticParams() {
     return []
 }
 
-export async function generateMetadata({ params }: PageProps) {
-    const { slug } = await params
-    const requestedSlug = `/${slug?.join('/') ?? ''}`
+/**
+ * Conteúdo pronto para exibir. Metadata e página pedem o mesmo endereço, e o
+ * `cache` faz os dois compartilharem uma leitura do banco.
+ */
+const getContent = cache(async (slug: string) => {
+    const result = await verifySlug(slug)
+    if (!result) return null
+    if (!result.dynamicAdaptor) return result.page.content
 
-    const result = await verifySlug(requestedSlug)
-    if (!result) notFound()
-
-    let processedContent: Data = result.page.content
-    if (result.dynamicAdaptor) {
-        try {
-            processedContent = await convertStaticPayloadToDynamic(
-                result.page.content,
-                result.dynamicParams ?? {},
-                result.dynamicAdaptor,
-            )
-        } catch {
-            notFound()
-        }
+    try {
+        return await convertStaticPayloadToDynamic(
+            result.page.content,
+            result.dynamicParams ?? {},
+            result.dynamicAdaptor,
+        )
+    } catch {
+        return null
     }
+})
 
-    const rootProps = processedContent?.root?.props as IPage
+const readContent = async (params: PageProps['params']) => {
+    const { slug } = await params
+    return (await getContent(`/${slug?.join('/') ?? ''}`)) ?? notFound()
+}
+
+export async function generateMetadata({
+    params,
+}: PageProps): Promise<Metadata> {
+    const { root } = await readContent(params)
+    const { title, description, opengraphImage, canonical }: Partial<IPage> =
+        root?.props ?? {}
 
     return {
-        title: rootProps?.title ?? '',
-        description: rootProps?.description ?? '',
+        title,
+        description,
         openGraph: {
-            images: rootProps?.opengraphImage ?? '',
+            title,
+            description,
+            images: opengraphImage || undefined,
         },
-        canonical: rootProps?.canonical ?? '',
+        alternates: { canonical: canonical || undefined },
     }
 }
 
 export default async function Page({ params }: PageProps) {
-    const { slug } = await params
-    const requestedSlug = `/${slug?.join('/') ?? ''}`
-
-    const result = await verifySlug(requestedSlug)
-    if (!result) notFound()
-
-    let processedContent: Data = result.page.content
-
-    if (result.dynamicAdaptor) {
-        try {
-            processedContent = await convertStaticPayloadToDynamic(
-                result.page.content,
-                result.dynamicParams ?? {},
-                result.dynamicAdaptor,
-            )
-        } catch {
-            notFound()
-        }
-    }
-
-    return (
-        <RenderPage
-            page={{
-                ...result.page,
-                content: processedContent,
-            }}
-        />
-    )
+    return <RenderPage content={await readContent(params)} />
 }

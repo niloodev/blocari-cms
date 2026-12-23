@@ -1,5 +1,5 @@
-import { BaseField } from '@measured/puck'
-import { z } from 'zod'
+import type { BaseField } from '@measured/puck'
+import type { z } from 'zod'
 
 /**
  * Valida um campo usando um esquema Zod.
@@ -19,3 +19,11 @@ export const fieldValidator = <T>(
         }
     }
 }
+
+/** Texto obrigatório, sem Zod: os blocos vão para a página pública. */
+export const requiredText =
+    (message: string): BaseField['validator'] =>
+    (value?: string) => ({
+        valid: Boolean(value),
+        message: value ? '' : message,
+    })

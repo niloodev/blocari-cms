@@ -1,6 +1,5 @@
-import { fieldValidator, setupDefaultFields, setupFields } from '@/shared/tools'
+import { requiredText, setupDefaultFields, setupFields } from '@/shared/tools'
 import { PuckComponentProps } from '@/shared/tools/setupFields/setupFields.types'
-import { z } from 'zod'
 
 export interface ButtonProps extends PuckComponentProps {
     text: string
@@ -15,12 +14,12 @@ export const fields = setupFields<ButtonProps>({
     text: {
         label: 'Texto',
         type: 'text',
-        validator: fieldValidator(z.string().min(1, 'O texto é obrigatório')),
+        validator: requiredText('O texto é obrigatório'),
     },
     href: {
         label: 'Link (URL)',
         type: 'text',
-        validator: fieldValidator(z.string().min(1, 'O link é obrigatório')),
+        validator: requiredText('O link é obrigatório'),
     },
     variant: {
         label: 'Estilo',

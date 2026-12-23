@@ -2,6 +2,7 @@
 
 import { StyleSheetManager } from 'styled-components'
 import { ViewportStyledInjectionProps } from './ViewportStyledInjection.types'
+import { BlocksMotion } from '@/shared/components/atoms'
 import { useEffect } from 'react'
 
 export function ViewportStyledInjection({
@@ -22,7 +23,7 @@ export function ViewportStyledInjection({
 
     return (
         <StyleSheetManager target={document?.body}>
-            {children}
+            <BlocksMotion>{children}</BlocksMotion>
         </StyleSheetManager>
     )
 }

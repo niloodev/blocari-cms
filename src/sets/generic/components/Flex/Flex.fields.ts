@@ -1,6 +1,7 @@
-import { Fields } from '@measured/puck'
+import { setupDefaultFields, setupFields } from '@/shared/tools'
+import { PuckComponentProps } from '@/shared/tools/setupFields/setupFields.types'
 
-export interface FlexProps {
+export interface FlexProps extends PuckComponentProps {
     direction: 'row' | 'column'
     justify:
         | 'flex-start'
@@ -14,7 +15,7 @@ export interface FlexProps {
     gap: number
 }
 
-export const fields: Fields<FlexProps> = {
+export const fields = setupFields<FlexProps>({
     direction: {
         label: 'Direção',
         type: 'select',
@@ -59,12 +60,12 @@ export const fields: Fields<FlexProps> = {
         label: 'Espaçamento',
         type: 'number',
     },
-}
+})
 
-export const defaultProps: FlexProps = {
+export const defaultProps = setupDefaultFields<FlexProps>({
     direction: 'row',
     justify: 'flex-start',
     align: 'flex-start',
     wrap: 'nowrap',
     gap: 0,
-}
+})

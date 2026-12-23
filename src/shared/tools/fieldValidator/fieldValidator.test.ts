@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { fieldValidator } from './fieldValidator'
+import { fieldValidator, requiredText } from './fieldValidator'
 
 describe('Tools: fieldValidator', () => {
     it('should return valid for a value that passes the schema', () => {
@@ -33,4 +33,17 @@ describe('Tools: fieldValidator', () => {
         const result = validate(123)
         expect(result.message).toBe('Expected string, received number')
     })
+})
+
+describe('Tools: requiredText', () => {
+    it.each([
+        ['texto', true, ''],
+        ['', false, 'Obrigatório'],
+        [undefined, false, 'Obrigatório'],
+    ])('should validate %s', (value, valid, message) =>
+        expect(requiredText('Obrigatório')?.(value)).toEqual({
+            valid,
+            message,
+        }),
+    )
 })

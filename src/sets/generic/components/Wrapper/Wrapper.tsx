@@ -1,11 +1,10 @@
-import { DropZone } from '@measured/puck'
 import { WrapperProps } from './Wrapper.fields'
 import { StyledWrapper } from './Wrapper.styles'
 
-export function Wrapper({ maxWidth }: WrapperProps) {
+export function Wrapper({ maxWidth, puck }: WrapperProps) {
     return (
         <StyledWrapper $maxWidth={maxWidth ?? 1200}>
-            <DropZone zone="wrapper-zone" />
+            {puck.renderDropZone({ zone: 'wrapper-zone' })}
         </StyledWrapper>
     )
 }

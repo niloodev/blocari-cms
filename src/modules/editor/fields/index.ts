@@ -1,5 +1,6 @@
 export type { FieldProps, CustomFields } from './fields.types'
 export { fieldTypes, customFields } from './fields'
+export { resolveBlocks, resolveCustomFields } from './resolveCustomFields'
 
 export { FieldText } from './FieldText'
 export { FieldFiles } from './FieldFiles'

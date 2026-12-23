@@ -1,6 +1,5 @@
-import { fieldValidator, setupDefaultFields, setupFields } from '@/shared/tools'
+import { requiredText, setupDefaultFields, setupFields } from '@/shared/tools'
 import { PuckComponentProps } from '@/shared/tools/setupFields/setupFields.types'
-import { z } from 'zod'
 
 export interface HeroProps extends PuckComponentProps {
     eyebrow: string
@@ -17,7 +16,7 @@ export const fields = setupFields<HeroProps>({
     title: {
         label: 'Título',
         type: 'text',
-        validator: fieldValidator(z.string().min(1, 'O título é obrigatório')),
+        validator: requiredText('O título é obrigatório'),
     },
     highlight: {
         label: 'Destaque do título (cor primária)',

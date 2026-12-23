@@ -6,7 +6,11 @@ import {
     FieldsWrapper,
 } from '@/modules/editor/components/atoms'
 import { ViewportStyledInjection } from '@/modules/editor/components/molecules'
-import { fieldTypes } from '@/modules/editor/fields'
+import {
+    fieldTypes,
+    resolveBlocks,
+    resolveCustomFields,
+} from '@/modules/editor/fields'
 
 import { rootDefaultProps } from '@/modules/editor/editor.defaults'
 import { sets } from '@/sets'
@@ -79,8 +83,8 @@ export const rootFields = setupFields<Omit<IPage, 'content'>>({
 
 export const config: Config = {
     root: {
-        fields: rootFields,
+        fields: resolveCustomFields(rootFields),
         defaultProps: rootDefaultProps,
     },
-    components: sets,
+    components: resolveBlocks(sets),
 }

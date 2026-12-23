@@ -1,7 +1,7 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import styled from 'styled-components'
 
-export const StyledFeatureCard = styled(motion.div)<{ $accent: string }>`
+export const StyledFeatureCard = styled(m.div)<{ $accent: string }>`
     position: relative;
     box-sizing: border-box;
 
@@ -50,7 +50,11 @@ export const StyledFeatureCard = styled(motion.div)<{ $accent: string }>`
         justify-content: center;
 
         color: ${({ $accent }) => $accent};
-        background-color: ${({ $accent }) => $accent}1a;
+        background-color: color-mix(
+            in srgb,
+            ${({ $accent }) => $accent} 10%,
+            transparent
+        );
     }
 
     & .icon-wrap svg {

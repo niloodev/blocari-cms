@@ -2,6 +2,11 @@
 
 What the owner should check by hand. Newest first; tick or strike items, do not delete them.
 
+## 2026-12-22, public page
+
+- [ ] The primary button is darker (`#b83636`) and the Hero glow is centered: does it look right to you?
+- [ ] Entrance animations: blocks now slide without fading in.
+
 ## 2026-12-22, editor
 
 - [ ] Drag blocks with a real mouse, reorder them and undo (automated only with simulated events).

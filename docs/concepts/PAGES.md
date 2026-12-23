@@ -10,7 +10,7 @@ paths:
   - "src/app/*slug*/**"
   - "src/app/sitemap.ts"
   - "src/app/robots.ts"
-  - "src/modules/editor/components/pages/RenderPage/**"
+  - "src/modules/site/**"
 ---
 
 # Pages
@@ -34,7 +34,7 @@ Slug and adapter invariants: `docs/DOMAIN.md`. Actions and envelope: `docs/API.m
 
 | Flow | Path |
 |---|---|
-| Public page | `page.tsx` -> `verifySlug` -> `convertStaticPayloadToDynamic` (dynamic only) -> `RenderPage` -> Puck `Render` |
+| Public page | `page.tsx` -> `verifySlug` -> `convertStaticPayloadToDynamic` (dynamic only) -> `RenderPage` (`BLOCKS.md`). `getContent` is wrapped in React `cache`, so metadata and page share one read: two queries |
 | Write | `usePageMutation` -> controller -> `pageSchema` -> model -> `revalidatePages` |
 | Mode | `pages.ts` -> `typeSwitcher` -> `standalone/` or `api/` (every method throws) |
 | Sitemap | `sitemap.ts` -> model `getPages` -> drops slugs with `<`; returns `[]` when the database fails |
@@ -81,8 +81,6 @@ No adapter ships with the repo. The mock in `src/modules/editor/hooks/useAdaptor
 - A dynamic page hides static siblings: with `/products/<ID>`, the static `/products/new` is never reached.
 - Any error in the adapter, including its source being down, renders a 404.
 - Changes in the adapter's source do not revalidate pages; they wait for the ISR window or a save.
-- `canonical` is returned at the top level of the metadata, not in `alternates.canonical`, so Next does not emit the tag.
-- `generateMetadata` and `Page` each resolve the route: a static page costs four queries.
 - An empty or unknown `TYPE` makes `typeSwitcher` return `undefined` and the import of the models fails. Only an unset one falls back to `standalone`. It is read once, at module load.
 - `core/tools/index.ts` and the page models import each other through `dynamicRoute`. Keep `typeSwitcher` as its first export.
 - The separate `MONGO_*` credentials are not URL-encoded; use `MONGO_URL` when they have special characters.

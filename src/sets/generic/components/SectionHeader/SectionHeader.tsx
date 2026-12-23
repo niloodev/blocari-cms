@@ -1,12 +1,12 @@
 'use client'
 
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { SectionHeaderProps } from './SectionHeader.fields'
 import { StyledSectionHeader } from './SectionHeader.styles'
 
 const item = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
+    hidden: { y: 20 },
+    visible: { y: 0 },
 }
 
 export function SectionHeader({
@@ -29,12 +29,12 @@ export function SectionHeader({
             }}
         >
             {eyebrow && (
-                <motion.span className="eyebrow" variants={item}>
+                <m.span className="eyebrow" variants={item}>
                     {eyebrow}
-                </motion.span>
+                </m.span>
             )}
-            {title && <motion.h2 variants={item}>{title}</motion.h2>}
-            {subtitle && <motion.p variants={item}>{subtitle}</motion.p>}
+            {title && <m.h2 variants={item}>{title}</m.h2>}
+            {subtitle && <m.p variants={item}>{subtitle}</m.p>}
         </StyledSectionHeader>
     )
 }

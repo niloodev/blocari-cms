@@ -82,7 +82,11 @@ describe('Modules: Editor Config', () => {
     })
 
     it('should have correct config structure', () => {
-        expect(config.root?.fields).toEqual(rootFields)
+        expect(config.root?.fields).toMatchObject({
+            title: rootFields.title,
+            dynamicAdaptor: { type: 'custom' },
+            opengraphImage: { type: 'custom' },
+        })
         expect(config.root?.defaultProps).toEqual(rootDefaultProps)
         expect(config.components).toBeDefined()
     })

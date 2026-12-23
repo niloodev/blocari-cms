@@ -1,12 +1,11 @@
 'use client'
 
-import { DropZone } from '@measured/puck'
 import { HeroProps } from './Hero.fields'
 import { useHeroParallax } from './Hero.hook'
+import { FloatingBlock } from './subcomponents/FloatingBlock'
 import {
     StyledHero,
     StyledGlow,
-    StyledFloatingBlock,
     StyledContent,
     StyledEyebrow,
     StyledTitle,
@@ -21,48 +20,25 @@ const blocks = [
     { color: '#f4a0a0', size: 34, top: '74%', left: '84%', depth: 0.6 },
 ]
 
-export function Hero({ eyebrow, title, highlight, subtitle }: HeroProps) {
-    const { ref, offset } = useHeroParallax()
+export function Hero({ eyebrow, title, highlight, subtitle, puck }: HeroProps) {
+    const { ref, x, y } = useHeroParallax()
 
     return (
         <StyledHero ref={ref}>
             <StyledGlow
-                style={{ x: offset.x * 0.6, y: offset.y * 0.6 }}
+                style={{ x, y }}
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 1, ease: 'easeOut' }}
             />
 
             {blocks.map((block, index) => (
-                <StyledFloatingBlock
+                <FloatingBlock
                     key={index}
-                    $color={block.color}
-                    $size={block.size}
-                    $top={block.top}
-                    $left={block.left}
-                    style={{
-                        x: offset.x * block.depth,
-                        y: offset.y * block.depth,
-                    }}
-                    initial={{ opacity: 0, scale: 0 }}
-                    animate={{
-                        opacity: 1,
-                        scale: 1,
-                        rotate: [0, 8, -6, 0],
-                    }}
-                    transition={{
-                        opacity: { duration: 0.6, delay: 0.3 + index * 0.1 },
-                        scale: {
-                            duration: 0.6,
-                            delay: 0.3 + index * 0.1,
-                            type: 'spring',
-                        },
-                        rotate: {
-                            duration: 6 + index,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                        },
-                    }}
+                    {...block}
+                    index={index}
+                    x={x}
+                    y={y}
                 />
             ))}
 
@@ -77,8 +53,8 @@ export function Hero({ eyebrow, title, highlight, subtitle }: HeroProps) {
                 {eyebrow && (
                     <StyledEyebrow
                         variants={{
-                            hidden: { opacity: 0, y: 16 },
-                            visible: { opacity: 1, y: 0 },
+                            hidden: { y: 16 },
+                            visible: { y: 0 },
                         }}
                     >
                         {eyebrow}
@@ -87,8 +63,8 @@ export function Hero({ eyebrow, title, highlight, subtitle }: HeroProps) {
 
                 <StyledTitle
                     variants={{
-                        hidden: { opacity: 0, y: 24 },
-                        visible: { opacity: 1, y: 0 },
+                        hidden: { y: 24 },
+                        visible: { y: 0 },
                     }}
                 >
                     {title} {highlight && <span>{highlight}</span>}
@@ -97,8 +73,8 @@ export function Hero({ eyebrow, title, highlight, subtitle }: HeroProps) {
                 {subtitle && (
                     <StyledSubtitle
                         variants={{
-                            hidden: { opacity: 0, y: 24 },
-                            visible: { opacity: 1, y: 0 },
+                            hidden: { y: 24 },
+                            visible: { y: 0 },
                         }}
                     >
                         {subtitle}
@@ -107,20 +83,21 @@ export function Hero({ eyebrow, title, highlight, subtitle }: HeroProps) {
 
                 <StyledActions
                     variants={{
-                        hidden: { opacity: 0, y: 24 },
-                        visible: { opacity: 1, y: 0 },
+                        hidden: { y: 24 },
+                        visible: { y: 0 },
                     }}
                 >
-                    <DropZone
-                        zone="hero-actions"
-                        style={{
+                    {puck.renderDropZone({
+                        zone: 'hero-actions',
+                        style: {
                             display: 'flex',
                             flexWrap: 'wrap',
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: '16px',
-                        }}
-                    />
+                            width: '100%',
+                        },
+                    })}
                 </StyledActions>
             </StyledContent>
         </StyledHero>

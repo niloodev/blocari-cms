@@ -1,7 +1,7 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import styled from 'styled-components'
 
-export const StyledSectionHeader = styled(motion.div)<{
+export const StyledSectionHeader = styled(m.div)<{
     $align: 'left' | 'center'
 }>`
     box-sizing: border-box;
@@ -24,7 +24,7 @@ export const StyledSectionHeader = styled(motion.div)<{
         font-weight: 500;
         letter-spacing: 1.5px;
         text-transform: uppercase;
-        color: #e55b5b;
+        color: #b23636;
     }
 
     & h2 {

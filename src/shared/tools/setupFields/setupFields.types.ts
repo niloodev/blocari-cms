@@ -1,11 +1,10 @@
-import {
+import type {
     DefaultComponentProps,
     Field,
     BaseField,
     PuckContext,
     DropZoneProps,
 } from '@measured/puck'
-import { customFields } from '@/modules/editor/fields'
 
 export type PuckComponentProps = {
     puck: Omit<PuckContext, 'renderDropZone'> & {
@@ -13,10 +12,18 @@ export type PuckComponentProps = {
     }
 }
 
+/** Tipos que o Puck não tem. O editor sabe desenhá-los (`customFields`). */
+export type CustomFieldType =
+    | 'color'
+    | 'images'
+    | 'collection-images'
+    | 'dynamic-adaptor'
+    | 'adaptor'
+
 export type ExtendedField =
     | Field
     | (BaseField & {
-          type: keyof typeof customFields
+          type: CustomFieldType
       })
 
 export type SetupFieldsProps<T extends DefaultComponentProps> = {

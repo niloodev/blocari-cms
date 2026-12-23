@@ -34,6 +34,11 @@ export const StyledButton = styled(NextLink)<{
         transform: translateY(-2px);
     }
 
+    &:focus-visible {
+        outline: 3px solid #b23636;
+        outline-offset: 3px;
+    }
+
     &:active {
         transform: translateY(0) scale(0.97);
     }
@@ -66,12 +71,13 @@ export const StyledButton = styled(NextLink)<{
     ${({ $variant }) =>
         $variant === 'primary' &&
         css`
-            background-color: #e55b5b;
+            /* #e55b5b com texto branco não chega ao contraste de 4.5:1. */
+            background-color: #b83636;
             color: #fff;
             box-shadow: 0 8px 20px -8px rgba(229, 91, 91, 0.7);
 
             &:hover {
-                background-color: #d44444;
+                background-color: #b23636;
                 box-shadow: 0 16px 30px -10px rgba(229, 91, 91, 0.85);
             }
         `}

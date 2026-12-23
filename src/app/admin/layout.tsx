@@ -1,4 +1,4 @@
-import { AdminProviders } from '@/core/providers'
+import { AdminProviders } from '@/core/providers/AdminProviders'
 import { Metadata } from 'next'
 import '@/core/assets/admin.global.css'
 

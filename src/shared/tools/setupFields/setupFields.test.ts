@@ -1,13 +1,6 @@
 import { setupDefaultFields, setupFields } from './setupFields'
-import { customFields } from '@/modules/editor/fields'
 import { defaultPuckContext } from './setupFields.constants'
 import { DropZoneProps } from '@measured/puck'
-
-vi.mock('@/modules/editor/fields', () => ({
-    customFields: {
-        color: vi.fn(),
-    },
-}))
 
 describe('Tools: setupFields', () => {
     it('should return empty when no fields are provided', () => {
@@ -24,31 +17,9 @@ describe('Tools: setupFields', () => {
         expect(fields).toEqual({ text: { type: 'text' } })
     })
 
-    it('should return custom when type of custom is used', () => {
-        const fields = setupFields({
-            color: {
-                type: 'color',
-            },
-        })
-        expect(fields).toEqual({
-            color: { type: 'custom', render: customFields.color },
-        })
-    })
-})
-
-describe('Tools: setupFields, custom config', () => {
-    it('should forward the label and the validator', () => {
-        const validator = vi.fn()
-        expect(
-            setupFields({ color: { type: 'color', label: 'Cor', validator } }),
-        ).toEqual({
-            color: {
-                type: 'custom',
-                label: 'Cor',
-                validator,
-                render: customFields.color,
-            },
-        })
+    it('should keep custom types for the editor to resolve', () => {
+        const color = { type: 'color' as const, label: 'Cor' }
+        expect(setupFields({ color })).toEqual({ color })
     })
 })
 

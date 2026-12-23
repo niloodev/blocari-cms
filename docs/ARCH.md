@@ -7,6 +7,8 @@ MVC + Atomic Design, adapted from [tadpole-kit](https://github.com/niloodev/tadp
 ```
 ENTRY      src/app               routes, metadata, ISR (thin)
 FEATURES   src/modules/editor    the editor: components, fields, menus, properties, store
+           src/modules/site      the public page renderer
+           src/modules/auth      the login form
 BLOCKS     src/sets              what editors drop on a page
 DOMAIN     src/core              controllers -> models -> services; tools, providers
 CONTENT    src/adapters          external data sources for dynamic routes
@@ -53,16 +55,14 @@ Levels: atoms (props only) -> molecules (may have a hook) -> organisms (screen r
 
 The code does not fully follow the rule above yet. Do not copy these; `docs/ROADMAP.md` tracks them:
 
-- `shared/tools/setupFields` and `shared/components/atoms/NextLink` depend on the editor or Puck.
 - Models import error catalogs from controllers; `core/tools/dynamicRoute` imports controllers.
-- The public page imports the whole editor config.
 
 ## Budgets
 
-Reference scale: 500 pages, 500 images, 60 blocks on one page. Targets, not measured yet.
+Reference scale: 500 pages, 500 images, 60 blocks on one page. JS as reported by `next build`.
 
 | Metric | Target | Measured |
 |---|---|---|
-| First-load JS, public page (gzip) | 150 KB | pending |
-| Queries per ISR generation | 2 | pending |
+| First-load JS, public page (gzip) | 150 KB | 139 KB (595 KB before 2026-12-22) |
+| Queries per ISR generation | 2 | 2 |
 | List responses | 100 KB | pending |

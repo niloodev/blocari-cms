@@ -3,12 +3,13 @@ paths:
     - 'src/sets/**'
     - 'src/shared/tools/setupComponent/**'
     - 'src/shared/tools/setupSets/**'
-    - 'src/shared/components/atoms/NextLink/**'
+    - 'src/shared/components/atoms/**'
+    - 'src/modules/site/**'
 ---
 
 # Blocks
 
-Concept: blocks are the React components an editor drops on a page; sets group them. Code: `src/sets`, `src/shared/tools/{setupComponent,setupSets}`, `src/shared/components/atoms/NextLink`.
+Concept: blocks are the React components an editor drops on a page; sets group them. Code: `src/sets`, `src/shared/tools/{setupComponent,setupSets}`, `src/shared/components/atoms`, `src/modules/site` (public renderer).
 
 Field types and validators: `FIELDS.md`. Tokens and styling surfaces: `docs/DESIGN.md`.
 
@@ -17,9 +18,12 @@ Field types and validators: `FIELDS.md`. Tokens and styling surfaces: `docs/DESI
 - Three names live in the database, so none can change: the **export name** (block `type`), the **zone name** and the **prop names**, including `select` values. Labels, icons and folder names can change.
 - Export names are unique across all sets: `setupSets` flattens them and the last duplicate wins silently.
 - A set's `index` exports only block configs. `src/sets/index.ts` uses `import * as`, so any other runtime export becomes a block.
-- Every prop needs a fallback inside the component. The public page does not apply `defaultProps` (see Gotchas).
+- Blocks ship to every visitor: no imports from `@measured/puck` (types are fine), `modules/editor`, HeroUI or Zod. `fieldValidator` and `z` stay out; use `requiredText`.
+- A prop missing from a stored page gets its value from `defaultProps`, in the editor and on the public page. An empty string does not: handle it in the component.
+- Zones come from `puck.renderDropZone({ zone, style })`. An empty zone must have width, or nothing can be dropped on it.
+- Animate with `motion/react-m`, never `motion/react`: the engine loads after the page, through `BlocksMotion`. Texts start visible: animate `y` or `scale`, not `opacity`.
 - `inline: true` requires attaching `puck.dragRef` to the root element. Without it the block cannot be dragged or selected.
-- Links use `NextLink`, never `next/link`, so a click in the editor does not navigate.
+- Links use `NextLink` with `isEditing={puck.isEditing}`, so a click in the editor does not navigate.
 - Browser access goes through `ref.current?.ownerDocument?.defaultView`, because the editor renders blocks in an iframe. Example: `Hero/Hero.hook.ts`.
 
 ## Existing blocks
@@ -42,18 +46,18 @@ All in `src/sets/generic/components`. "Saved name" is the `type` in the database
 
 - **Registration:** `X/index.tsx` (`setupComponent` = config + `render` + `icon`) -> `generic/components/index.ts` -> `generic/index.ts` -> `src/sets/index.ts` (`setupSets`) -> `components` in `src/modules/editor/editor.config.tsx`.
 - **Editor:** `Puck.Components` lists every block; `ComponentItem` reads `icon` and `label` from `sets[name]`.
-- **Public page:** `RenderPage.client.tsx` -> Puck `Render` with the same config.
+- **Public page:** `RenderPage` (`modules/site`) -> `Zone`, our own renderer. It produces the same HTML as Puck's `Render`, and a test compares the two; Puck's would bring the whole editor to the visitor.
 - **Zones:** children are stored in `content.zones` under `<block id>:<zone name>`, and the block id is `<saved name>-<uuid>`. `PropertyComponentHeader.hook.ts` reads the parent's label from that prefix.
-- **NextLink:** `usePuck()` throws outside the editor. Inside it renders a `span` with `pointer-events: none`; outside, `NextLinkError` renders the real `next/link`. That "error" file is the normal public path.
+- **Fields:** blocks only declare them. `resolveBlocks` (`editor.config.tsx`) swaps the custom types for the inputs.
 
 What a block receives in `puck`:
 
 |                              | Editor                            | Public page |
 | ---------------------------- | --------------------------------- | ----------- |
-| `isEditing`                  | `true`                            | `undefined` |
-| `dragRef`                    | function if `inline`, else `null` | `undefined` |
+| `isEditing`                  | `true`                            | `false`     |
+| `dragRef`                    | function if `inline`, else `null` | `null`      |
 | Extra `div` around the block | yes, unless `inline`              | no          |
-| `defaultProps` merged        | yes                               | no          |
+| `defaultProps` merged        | yes                               | yes         |
 | Unknown `type`               | "No configuration for" message    | nothing     |
 
 ## Recipe
@@ -68,7 +72,7 @@ New block, using `callout` as the example. Copy `Badge` (inline, `dragRef`), `He
 export function Callout({
     title,
     accent,
-    puck: { dragRef, isEditing },
+    puck: { dragRef, isEditing, renderDropZone },
 }: CalloutProps) {
     return (
         <StyledCallout
@@ -76,7 +80,7 @@ export function Callout({
             $accent={accent || '#e55b5b'}
         >
             {title && <h3>{title}</h3>}
-            <DropZone zone="callout-zone" disallow={['hero']} />
+            {renderDropZone({ zone: 'callout-zone', disallow: ['hero'] })}
         </StyledCallout>
     )
 }
@@ -87,24 +91,18 @@ export function Callout({
 6. Add `Callout.test.tsx` (see Tests). Then check in the editor: drop, select, empty the fields, nest a child, publish, open the public page.
 
 - **`inline`:** use it when the block must be the direct child of its parent's layout (a flex item, percentage width) or sit beside text. Otherwise drop `inline` and `dragRef`; Puck's `div` handles dragging.
-- **`DropZone`:** it renders a `div`, so layout goes in its `style` (`Flex.tsx`). `allow` and `disallow` take saved names. Two zones in one block need different names.
+- **`renderDropZone`:** it renders a `div`, so layout goes in its `style` (`Flex.tsx`). `allow` and `disallow` take saved names. Two zones in one block need different names.
 - **New set:** create `src/sets/<name>/components/`, `components/index.ts` and `index.ts` like `generic`, then in `src/sets/index.ts` add `import * as <name>Set from './<name>'` and list it in `setupSets`. The set key is not saved and the editor does not show it: blocks from all sets appear in one list.
-- **New prop on an existing block:** add field, default and an in-component fallback. Pages saved before it do not have the prop.
+- **New prop on an existing block:** add field and default. Pages saved before it receive the default.
 
 ## Gotchas
 
-- A new prop without a fallback looks right in the editor and arrives `undefined` on already published pages. `Wrapper` (`maxWidth ?? 1200`) shows the fix.
 - Non-inline blocks can lay out differently in `Flex`: the flex item is Puck's `div` in the editor and the block itself on the public page.
 - `sectionHeader`, `featureCard` and `blockShowcase` set `ref={dragRef}` without `inline`; it is always `null` there and does nothing.
-- `setupFields` keeps only `label` for custom types such as `color`: a `validator` passed there is dropped.
-- `featureCard` appends `1a` to `accent` for transparency, so 3-digit hex colors, which the color field accepts, lose the icon background.
-- Most existing blocks start at `opacity: 0`, against `docs/DESIGN.md`. Do not copy that.
-- Motion writes the inline `transform`, replacing a CSS `transform` on the same element. `StyledGlow` in `Hero` loses its `translate(-50%, -50%)` this way.
+- Motion writes the inline `transform`, replacing a CSS `transform` on the same element. Position with `top`/`left` and `calc`, as `StyledGlow` in `Hero` does.
 
 ## Tests
 
-- Covered: `setupComponent.test.ts`, `setupSets.test.tsx`, `NextLink.test.tsx`. No block has a test yet, and `**/sets/**` is excluded from coverage in `vitest.config.mts`.
-- In a block test, import `@/sets` before the block. `shared/tools`, the editor and `sets` import each other, and entering through a block fails with `fieldValidator is not a function`.
-- Public behavior: `render(<Render config={{ components: sets }} data={data} />)`, with children in `data.zones['callout-1:callout-zone']`. Cover missing props too.
-- jsdom lacks `IntersectionObserver` (any `whileInView` block) and `matchMedia` (full `<Puck>`): stub them with `vi.stubGlobal`.
-- `NextLink`: mock `usePuck` from `@measured/puck`; make it throw to get the public link.
+- Covered: `setupComponent.test.ts`, `setupSets.test.tsx`, `NextLink.test.tsx`. `RenderPage.test.tsx` covers the blocks together; none has its own test, and `**/sets/**` is excluded from coverage in `vitest.config.mts`.
+- Public behavior: `render(<RenderPage content={content} />)`, with children in `content.zones['callout-1:callout-zone']`. Cover missing props too.
+- jsdom lacks `IntersectionObserver` (any `whileInView` block) and `matchMedia` (motion): stub them with `vi.stubGlobal`.

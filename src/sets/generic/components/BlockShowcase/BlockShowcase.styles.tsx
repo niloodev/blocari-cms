@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import styled from 'styled-components'
 
 export const StyledShowcase = styled.div`
@@ -32,7 +32,7 @@ export const StyledStage = styled.div`
     }
 `
 
-export const StyledBlock = styled(motion.div)<{
+export const StyledBlock = styled(m.div)<{
     $color: string
     $x: number
     $y: number
@@ -50,7 +50,7 @@ export const StyledBlock = styled(motion.div)<{
     z-index: 1;
 `
 
-export const StyledCaption = styled(motion.p)`
+export const StyledCaption = styled(m.p)`
     font-family: var(--font-poppins);
     font-size: clamp(18px, 3vw, 24px);
     font-weight: 500;

@@ -1,25 +1,22 @@
 import { render, screen } from '@testing-library/react'
 import { NextLink } from './'
-import { usePuck } from '@measured/puck'
-
-vi.mock('@measured/puck', () => ({
-    usePuck: vi.fn(),
-}))
 
 describe('Atoms: NextLink', () => {
-    it('should render span when puck is available', () => {
-        render(<NextLink href="/">Test</NextLink>)
-
-        expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    it('should be a link on the public page', () => {
+        render(<NextLink href="/sobre">Sobre</NextLink>)
+        expect(screen.getByRole('link', { name: 'Sobre' })).toHaveAttribute(
+            'href',
+            '/sobre',
+        )
     })
 
-    it('should render error when puck is not available', () => {
-        vi.mocked(usePuck).mockImplementation(() => {
-            throw new Error('Puck is not available')
-        })
-
-        render(<NextLink href="/">Test</NextLink>)
-
-        expect(screen.queryByRole('link')).toBeInTheDocument()
+    it('should not navigate in the editor', () => {
+        render(
+            <NextLink href="/sobre" isEditing>
+                Sobre
+            </NextLink>,
+        )
+        expect(screen.queryByRole('link')).not.toBeInTheDocument()
+        expect(screen.getByText('Sobre')).toBeInTheDocument()
     })
 })
