@@ -4,7 +4,6 @@ import { X } from 'lucide-react'
 import { Button } from '@/shared/libs/heroui'
 import {
     CustomModalProps,
-    CustomModalHeaderProps,
     CustomModalBodyProps,
     CustomModalFooterProps,
 } from './CustomModal.types'
@@ -27,6 +26,8 @@ export function CustomModal({
     return (
         <div className="fixed inset-0 z-50 pointer-events-none">
             <div
+                role="dialog"
+                aria-label={title}
                 className={`${sizeClasses[size]} max-h-[80vh] bg-content1 rounded-lg shadow-2xl border border-default-200 overflow-hidden pointer-events-auto`}
                 style={{
                     transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
@@ -45,6 +46,7 @@ export function CustomModal({
                         size="sm"
                         variant="light"
                         onPress={onClose}
+                        aria-label="Fechar"
                         className="cursor-pointer"
                     >
                         <X size={16} />
@@ -52,17 +54,6 @@ export function CustomModal({
                 </div>
                 <div className="overflow-hidden">{children}</div>
             </div>
-        </div>
-    )
-}
-
-export function CustomModalHeader({ title, onClose }: CustomModalHeaderProps) {
-    return (
-        <div className="flex items-center justify-between p-4 bg-content2 border-b border-default-200">
-            <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-            <Button isIconOnly size="sm" variant="light" onPress={onClose}>
-                <X size={16} />
-            </Button>
         </div>
     )
 }

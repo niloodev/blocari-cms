@@ -15,7 +15,6 @@ export interface EditorActions {
     setPublishedData: (data: IPage) => void
     setIsLoading: (isLoading: boolean) => void
     setSharedMenuData: (key: string, value: any) => void
-    clearSharedMenuData: (key?: string) => void
 }
 
 export type EditorStore = EditorState & EditorActions

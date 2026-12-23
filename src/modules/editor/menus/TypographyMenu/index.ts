@@ -1,1 +1,0 @@
-export { TypographyMenu } from './TypographyMenu'

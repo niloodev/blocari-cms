@@ -67,4 +67,12 @@ describe('Tools: Type Switcher', () => {
         })
         expect(result).toEqual({ foo: 'bar' })
     })
+
+    it('should treat an empty TYPE as standalone and refuse unknown ones', () => {
+        const options = { switch: { standalone: 'a', api: 'b' } }
+        process.env.TYPE = ''
+        expect(typeSwitcher(options)).toBe('a')
+        process.env.TYPE = 'outro'
+        expect(() => typeSwitcher(options)).toThrow('TYPE inválido')
+    })
 })

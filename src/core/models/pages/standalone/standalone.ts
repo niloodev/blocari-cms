@@ -2,7 +2,7 @@ import { connectDB } from '@/core/services/mongodb'
 import { IPageDocument, IPageModels, IPageResponse } from '../pages.types'
 import { pagesModel } from './standalone.schemas'
 import { isValidObjectId, mongo, Types } from 'mongoose'
-import { pageErrors } from '@/core/controllers/pages/pages.errors'
+import { pageErrors } from '@/core/models/pages/pages.errors'
 
 type StoredPage = IPageDocument & { _id: Types.ObjectId }
 

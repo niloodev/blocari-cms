@@ -18,7 +18,6 @@ vi.mock('@measured/puck', () => ({
 
 vi.mock('@/modules/editor/properties', () => ({
     GalleryProperties: vi.fn(() => <div>Galeria</div>),
-    TypographyProperties: vi.fn(() => <div>Tipografia</div>),
     ComponentsProperties: vi.fn(() => <div>Componentes</div>),
 }))
 

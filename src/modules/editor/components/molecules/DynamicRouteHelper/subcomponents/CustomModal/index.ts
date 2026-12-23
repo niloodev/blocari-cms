@@ -1,9 +1,4 @@
-export {
-    CustomModal,
-    CustomModalHeader,
-    CustomModalBody,
-    CustomModalFooter,
-} from './CustomModal'
+export { CustomModal, CustomModalBody, CustomModalFooter } from './CustomModal'
 export type {
     CustomModalProps,
     CustomModalHeaderProps,

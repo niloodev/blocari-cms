@@ -25,3 +25,4 @@ Every product or architecture decision, with its date and reason. To change one,
 | 19 | 2026-12-22 | The public page has its own block renderer (`modules/site`) | Puck's `Render` ships the editor and its drag and drop to every visitor |
 | 20 | 2026-12-22 | Public pages fill missing props with `defaultProps` | the page matches what the editor shows |
 | 21 | 2026-12-22 | The primary button is `#b83636` | white text on `#e55b5b` has a contrast of 3.6:1, below AA |
+| 22 | 2026-12-22 | Error catalogs live next to the models | models raise them; controllers sit above and may import down |

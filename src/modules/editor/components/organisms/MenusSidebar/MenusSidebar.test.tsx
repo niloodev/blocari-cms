@@ -17,7 +17,6 @@ vi.mock('@/modules/editor/components/molecules', () => ({
 
 vi.mock('@/modules/editor/menus', () => ({
     GalleryMenu: vi.fn(() => <div>Galeria</div>),
-    TypographyMenu: vi.fn(() => <div>Tipografia</div>),
     ComponentsMenu: vi.fn(() => <div>Componentes</div>),
 }))
 

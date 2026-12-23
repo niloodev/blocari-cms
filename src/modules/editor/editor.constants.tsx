@@ -4,7 +4,6 @@ import {
     Smartphone,
     LayoutGrid,
     PenTool,
-    // TypeOutline,
     ImagePlus,
     Logs,
 } from 'lucide-react'
@@ -53,12 +52,6 @@ export const menus: Menus = [
             menu: 'ComponentsMenu',
             properties: 'ComponentsProperties',
         },
-        // {
-        //     icon: <TypeOutline width={20} height={20} />,
-        //     title: 'Tipografia',
-        //     menu: 'TypographyMenu',
-        //     properties: 'TypographyProperties',
-        // },
         {
             icon: <ImagePlus width={20} height={20} />,
             title: 'Galeria',

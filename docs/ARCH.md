@@ -17,12 +17,13 @@ SHARED     src/shared            HeroUI re-export, setup helpers, shared atoms
 
 - Dependencies point down only. Entry never touches Mongoose.
 - Controllers are the editor's way in; public routes read through models.
+- ESLint enforces it (`layer` in `eslint.config.mjs`). `sets` and `modules/site` go to every visitor, so they also refuse the editor, HeroUI, dnd-kit and Zod.
 
 ## Data edge
 
 - Zod schemas in `*.schemas.ts` are the source of truth; types are inferred from them.
 - `typeSwitcher` picks the model implementation from `TYPE`: `standalone` (Mongo) or `api` (no backend contract yet).
-- Controllers return `{ status: 'success', message, payload } | { status: 'error', error }`, with errors from `*.errors.ts`.
+- Controllers return `{ status: 'success', message, payload } | { status: 'error', error }`, with errors from `*.errors.ts`, next to the model (`auth` keeps its own in the controller).
 
 ## Unit anatomy
 
@@ -55,7 +56,7 @@ Levels: atoms (props only) -> molecules (may have a hook) -> organisms (screen r
 
 The code does not fully follow the rule above yet. Do not copy these; `docs/ROADMAP.md` tracks them:
 
-- Models import error catalogs from controllers; `core/tools/dynamicRoute` imports controllers.
+- `core/tools/dynamicRoute` and the page models import each other (see `PAGES.md`).
 
 ## Budgets
 

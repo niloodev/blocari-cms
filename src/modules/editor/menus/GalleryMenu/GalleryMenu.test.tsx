@@ -4,7 +4,7 @@ import { GalleryMenu } from './index'
 import { GalleryMenuLoading } from './GalleryMenu.loading'
 import { GalleryMenuError } from './GalleryMenu.error'
 import { getImages } from '@/core/controllers/images'
-import { imageErrors } from '@/core/controllers/images/images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 import { addToast } from '@/shared/libs/heroui'
 import { IImage } from '@/core/models/images'
 

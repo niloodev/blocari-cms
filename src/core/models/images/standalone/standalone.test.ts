@@ -1,7 +1,7 @@
 import { Types } from 'mongoose'
 import { imageModels } from './standalone'
 import { imagesModel } from './standalone.schemas'
-import { imageErrors } from '@/core/controllers/images/images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 
 vi.mock('@/core/services/mongodb', () => ({ connectDB: vi.fn() }))
 

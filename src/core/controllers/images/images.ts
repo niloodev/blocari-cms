@@ -14,7 +14,7 @@ import {
     getImageById as getImageByIdModel,
     updateImage as updateImageModel,
 } from '@/core/models/images'
-import { imageErrors } from './images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 
 export const getImages: IImageController['getImages'] = async () => {
     if (!(await isAdmin()))

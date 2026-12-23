@@ -1,5 +1,4 @@
 export { PagesMenu } from './PagesMenu'
 export { ComponentsMenu } from './ComponentsMenu'
 export { GalleryMenu } from './GalleryMenu'
-export { TypographyMenu } from './TypographyMenu'
 export { OutlineMenu } from './OutlineMenu'

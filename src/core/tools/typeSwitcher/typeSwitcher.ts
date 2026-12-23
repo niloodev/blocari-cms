@@ -16,5 +16,10 @@ import { ITypeSwitcherProps, Types } from './typeSwitcher.types'
  * ```
  */
 export const typeSwitcher = <T>(props: ITypeSwitcherProps<T>) => {
-    return props.switch[(process.env.TYPE as Types) ?? 'standalone']
+    // Vazio também vale como ausente: é o que o docker compose repassa.
+    const type = process.env.TYPE || 'standalone'
+    if (!Object.hasOwn(props.switch, type))
+        throw new Error(`TYPE inválido: "${type}". Use "standalone" ou "api"`)
+
+    return props.switch[type as Types]
 }

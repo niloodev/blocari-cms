@@ -81,9 +81,8 @@ No adapter ships with the repo. The mock in `src/modules/editor/hooks/useAdaptor
 - A dynamic page hides static siblings: with `/products/<ID>`, the static `/products/new` is never reached.
 - Any error in the adapter, including its source being down, renders a 404.
 - Changes in the adapter's source do not revalidate pages; they wait for the ISR window or a save.
-- An empty or unknown `TYPE` makes `typeSwitcher` return `undefined` and the import of the models fails. Only an unset one falls back to `standalone`. It is read once, at module load.
+- An empty `TYPE` means `standalone`; an unknown one stops the server with an error. It is read once, at module load.
 - `core/tools/index.ts` and the page models import each other through `dynamicRoute`. Keep `typeSwitcher` as its first export.
-- The separate `MONGO_*` credentials are not URL-encoded; use `MONGO_URL` when they have special characters.
 - `connectDB` does not reconnect after `disconnectDB`: the old client is kept.
 - `getUniqueFieldFromAdapter` and `validateDynamicRoute` (`adapters.utils.ts`) are not used anywhere.
 

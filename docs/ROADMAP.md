@@ -13,7 +13,7 @@ A stage closes when checks and build are green, reviewers approve the diff, docs
 | 4 | Input validation and data layer | parsed data is what is stored; lists carry no content or bytes | ✅ |
 | 5 | Editor fixes | uploading or publishing never discards a draft | ✅ |
 | 6 | Public page performance | no editor code in the public bundle; first-load JS measured | ✅ |
-| 7 | Layers, cleanup, accessibility | dependency rule enforced by lint; audits re-run | ☐ |
+| 7 | Layers, cleanup, accessibility | dependency rule enforced by lint; audits re-run | ✅ |
 
 ## History
 

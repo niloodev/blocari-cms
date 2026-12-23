@@ -30,7 +30,7 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 - Fields are controlled: read `value`, emit through `onChange`. No local copy of the value.
 - Never change the shape a field stores: saved pages already hold it (see the table below).
 - Validators only show a message. They do not block typing or publishing.
-- Every field renders inside `PropertyContainer`, which draws the label. `FieldObject` is the exception: it renders only its children and ignores its own `label`.
+- Every field renders inside `PropertyContainer`, which draws the label and names the group. The input still needs its own `aria-label={label}`. `FieldObject` is the exception: it renders only its children and ignores its own `label`.
 
 ## Implementation
 
@@ -39,7 +39,7 @@ Concept: the inputs that edit block props and page settings. Code: `src/modules/
 - Native: `X.fields.ts` -> `setupFields` (unchanged) -> Puck `AutoField` -> `fieldTypes[type]` -> `FieldX`
 - Custom: `X.fields.ts` -> `resolveBlocks` (swaps in `render`) -> Puck `AutoField` -> `customFields[type]` -> `FieldX`
 - `fields.tsx` is the only place that adapts Puck's `onChange` to the component's own prop (`onValueChange`, `onSelectionChange`).
-- Used outside Puck: `FieldText` and `FieldFiles` in `TypographyProperties` and `GalleryProperties`. `FieldFiles` is in no registry and takes `files` plus a state setter.
+- Used outside Puck: `FieldText` and `FieldFiles` in `GalleryProperties`. `FieldFiles` is in no registry and takes `files` plus a state setter.
 
 **Validator flow**
 

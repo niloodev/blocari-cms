@@ -19,6 +19,14 @@ button {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* O unset acima também tira o foco visível. */
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #b23636;
+    outline-offset: 2px;
+}
+
 body,
 html {
     margin: 0;

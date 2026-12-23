@@ -46,6 +46,22 @@ describe('Services: MongoDB', () => {
         expect(mongoose.connect).toHaveBeenCalledTimes(1)
     })
 
+    it('should escape the credentials of the separate variables', async () => {
+        vi.stubEnv('MONGO_INITDB_ROOT_USERNAME', 'admin')
+        vi.stubEnv('MONGO_INITDB_ROOT_PASSWORD', 'p@ss/w:rd')
+        vi.stubEnv('MONGO_HOST', 'db')
+        vi.stubEnv('MONGO_PORT', '27017')
+        vi.stubEnv('MONGO_DB', 'cms')
+
+        const { connectDB } = await import('./mongodb')
+        await connectDB()
+
+        expect(mongoose.connect).toHaveBeenCalledWith(
+            'mongodb://admin:p%40ss%2Fw%3Ard@db:27017/cms?authSource=admin',
+        )
+        vi.unstubAllEnvs()
+    })
+
     it('should throw error when MONGO_URL environment variable is missing', async () => {
         delete process.env.MONGO_URL
 

@@ -1,7 +1,7 @@
 import { IImage, IImageResponse, IImageUpdate } from '@/core/models/images'
 import { AuthError } from '../auth/auth.types'
 import { BaseError, BaseResponse } from '../controllers.types'
-import { imageErrors } from './images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 
 type ImageErrorsValues = (typeof imageErrors)[keyof typeof imageErrors]
 

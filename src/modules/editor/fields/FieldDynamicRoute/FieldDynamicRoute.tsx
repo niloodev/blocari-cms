@@ -31,6 +31,7 @@ export function FieldDynamicRoute({
                     <Button
                         size="sm"
                         variant="solid"
+                        aria-pressed={isDynamicRoute}
                         color={isDynamicRoute ? 'success' : 'default'}
                         onPress={() => {
                             handleValueChange(Object.keys(adapters)[0] || '')
@@ -42,6 +43,7 @@ export function FieldDynamicRoute({
                     <Button
                         size="sm"
                         variant="solid"
+                        aria-pressed={!isDynamicRoute}
                         color={!isDynamicRoute ? 'success' : 'default'}
                         onPress={() => handleValueChange('')}
                         className="min-w-[80px] flex-1"

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { isEqual } from 'lodash'
+import isEqual from 'lodash/isEqual'
 import { usePuck } from '@measured/puck'
 import { useEditor } from '@/modules/editor/store'
 import { rootDefaultProps } from '@/modules/editor/editor.defaults'

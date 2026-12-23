@@ -20,55 +20,37 @@
 ## About
 
 - A drag-and-drop, block-based editor (powered by Puck) to compose and manage page content visually.
-- Runs in two modes, selected via the `TYPE` environment variable:
-  - **standalone**: full app with a local MongoDB instance for content persistence.
-  - **api**: frontend only, connecting to an external API (no local database).
+- Self-hosted with a single admin account and MongoDB (`TYPE=standalone`).
+- Experimental: `TYPE=api` starts without a database, for a future external API. It has no backend yet, so reading and saving fail with a clear message.
 - Images are uploaded straight from the editor and persisted, with a built-in gallery.
 - Structured following the Atomic Design methodology.
 - Unit tested with Vitest.
 
 ## Setup
 
-- Follow the usual flow of a Next.js project.
-- Node version 20 or above, plus Docker and Docker Compose.
-- Run (`npm install`) to install the packages.
-- Create a `.env` file at the project root:
+You need Node 20.9 or above (24 is what Docker and CI use), Docker and Docker Compose.
 
-```env
-# Next.js application port
-NEXT_PORT=3000
-
-# Run mode: 'api' or 'standalone'
-TYPE=api
-
-# Environment: 'development' or 'production'
-ENV=development
-
-# MongoDB settings
-MONGO_INITDB_ROOT_USERNAME=admin
-MONGO_INITDB_ROOT_PASSWORD=admin
-MONGO_HOST=localhost
-MONGO_PORT=27017
-MONGO_DB=cms
-
-# API info
-API_URL=
+```bash
+npm install
+cp .env.example .env     # then set MONGO_INITDB_ROOT_PASSWORD
+npm run create-admin     # prints the three lines for the admin access: paste them in .env
+./run-dev.sh             # starts MongoDB and the dev server
+./dump_restore.sh db/seed.gz   # optional: a first Home page
 ```
 
-- Use (`./run-dev.sh`) to start in development mode. The script checks `TYPE` in `.env`, spins up the MongoDB container when `TYPE=standalone`, and runs `npm run dev`.
-- If you want, you can run (`npm run build` with `npm run start`) to start in production mode.
+The site is at `http://localhost:3000` and the editor at `/admin`. Without the admin variables nobody can log in.
+
+Every variable is explained in [`.env.example`](./.env.example) and [`docs/DEPLOY.md`](./docs/DEPLOY.md). External images are only optimized when their host is listed in `IMAGE_HOSTS`.
+
+Before sending a change, run `npm run check` (lint, format, types and tests). The project documentation, also used by coding agents, starts at [`AGENTS.md`](./AGENTS.md).
 
 ## Production
 
-For production, use the Docker Compose profiles:
-
 ```bash
-# Standalone mode (with MongoDB)
-docker compose --profile standalone up
-
-# API mode (without MongoDB)
-docker compose --profile api up
+docker compose --profile standalone up -d --build
 ```
+
+Set `NEXT_PUBLIC_SITE_URL` to the public `https://` address before building. The site listens on `127.0.0.1`: put a proxy with TLS in front of it, as described in [`docs/DEPLOY.md`](./docs/DEPLOY.md).
 
 ## Backup & Restore
 
@@ -81,6 +63,8 @@ docker compose --profile api up
 # Restore an existing dump
 ./dump_restore.sh
 ```
+
+Dumps are ignored by git: they hold your content.
 
 ## Tools
 
@@ -111,8 +95,8 @@ This application uses the following open-source packages:
 
 - [ESLint](https://eslint.org/) (Javascript [linter](https://sourcelevel.io/blog/what-is-a-linter-and-why-your-team-should-use-it))
 - [Prettier](https://prettier.io/) (Opinionated code formatter)
-- [Husky](https://www.npmjs.com/package/husky) (Commit automation, runs unit tests before commiting)
-- [Docker](https://www.docker.com/) (Containerization for both run modes)
+- [Husky](https://www.npmjs.com/package/husky) (Runs all the checks before each commit)
+- [Docker](https://www.docker.com/) (Database and production image)
 
 ## Author
 

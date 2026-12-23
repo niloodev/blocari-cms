@@ -24,6 +24,7 @@ export function FieldRadio({
                 {items?.map((item: FieldRadioItem) => (
                     <Button
                         key={item.value}
+                        aria-pressed={value === item.value}
                         size="sm"
                         variant="solid"
                         color={value === item.value ? 'success' : 'default'}

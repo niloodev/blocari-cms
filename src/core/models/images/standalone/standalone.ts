@@ -1,7 +1,7 @@
 import { connectDB } from '@/core/services/mongodb'
 import { IImage, IImageModels, IImageResponse } from '../images.types'
 import { imagesModel } from './standalone.schemas'
-import { imageErrors } from '@/core/controllers/images/images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 import { detectImageType, removeDataUrlPrefix } from '@/core/tools'
 import { isValidObjectId, Types } from 'mongoose'
 

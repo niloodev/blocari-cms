@@ -25,6 +25,7 @@ export function ViewportButtons() {
                         <Button
                             onPress={() => defineViewport(viewport)}
                             aria-label={viewport?.label}
+                            aria-pressed={isSelected}
                             className={`
                             bg-content2 text-foreground min-w-[none] w-[62px] p-[none]
                             ${isFirst ? 'rounded-tr-none rounded-br-none' : ''}

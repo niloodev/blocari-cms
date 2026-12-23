@@ -1,7 +1,7 @@
 import { IPage, IPageResponse, IPageSummary } from '@/core/models/pages'
 import { AuthError } from '../auth/auth.types'
 import { BaseError, BaseResponse } from '../controllers.types'
-import { pageErrors } from './pages.errors'
+import { pageErrors } from '@/core/models/pages/pages.errors'
 
 type PageErrorsValues = (typeof pageErrors)[keyof typeof pageErrors]
 

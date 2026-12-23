@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { EditorPage as EditorPageServer } from './EditorPage'
 import { getPageById } from '@/core/controllers/pages'
 import { Data } from '@measured/puck'
-import { pageErrors } from '@/core/controllers/pages/pages.errors'
+import { pageErrors } from '@/core/models/pages/pages.errors'
 
 vi.mock('@/modules/editor/store/editorSlice', async importOriginal => {
     const actual =

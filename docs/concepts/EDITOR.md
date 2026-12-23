@@ -89,7 +89,6 @@ No runtime JS is patched: Puck ignores `validator`, our fields run it. `patches/
 - `history.setHistories([])` restores Puck's initial state; always pass one entry.
 - `setUi` is a shallow merge too: send the whole `viewports` object, as `useViewportButtons` does.
 - `Puck` reads `data` and `ui` only on mount; later changes need `dispatch`.
-- `TypographyMenu` and `TypographyProperties` are mocks, commented out in `menus`. `clearSharedMenuData` has no caller.
 
 ## Tests
 

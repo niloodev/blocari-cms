@@ -1,7 +1,7 @@
 import { mongo, Types } from 'mongoose'
 import { pageModels } from './standalone'
 import { pagesModel } from './standalone.schemas'
-import { pageErrors } from '@/core/controllers/pages/pages.errors'
+import { pageErrors } from '@/core/models/pages/pages.errors'
 import { IPage } from '../pages.types'
 
 vi.mock('@/core/services/mongodb', () => ({ connectDB: vi.fn() }))

@@ -1,7 +1,2 @@
 export { DraggableField } from './DraggableField'
-export {
-    CustomModal,
-    CustomModalHeader,
-    CustomModalBody,
-    CustomModalFooter,
-} from './CustomModal'
+export { CustomModal, CustomModalBody, CustomModalFooter } from './CustomModal'

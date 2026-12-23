@@ -28,8 +28,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `/admin` and `/api` are no longer accepted as page routes.
 - The `api` mode fails with a clear message instead of returning sample data.
 
+### Removed
+
+- The unfinished Typography menu, unused assets and the `swr` dependency.
+
 ### Fixed
 
+- Database passwords with special characters work in the separate `MONGO_*` variables; an unknown `TYPE` stops the server with a clear error.
+- Keyboard focus is visible, and the editor's inputs and buttons have accessible names and states.
 - Buttons can be dropped into an empty Hero, and its glow is centered.
 - The canonical address and the absolute Open Graph image reach the page.
 - Uploading an image or publishing no longer discards the draft, and undo no longer brings back another page.

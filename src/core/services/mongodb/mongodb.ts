@@ -17,7 +17,10 @@ const resolveMongoUrl = (): string | undefined => {
     const db = process.env.MONGO_DB
 
     if (host && port && db) {
-        const auth = user && password ? `${user}:${password}@` : ''
+        const auth =
+            user && password
+                ? `${encodeURIComponent(user)}:${encodeURIComponent(password)}@`
+                : ''
         return `mongodb://${auth}${host}:${port}/${db}?authSource=admin`
     }
 

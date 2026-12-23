@@ -17,7 +17,7 @@ import {
     getPageById as getPageByIdModel,
     deletePage as deletePageModel,
 } from '@/core/models/pages'
-import { pageErrors } from './pages.errors'
+import { pageErrors } from '@/core/models/pages/pages.errors'
 import { revalidatePages } from './pages.utils'
 
 export const getPages: IPageController['getPages'] = async (

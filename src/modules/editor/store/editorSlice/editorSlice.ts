@@ -25,15 +25,5 @@ export const createEditorStore = (initialState: EditorState) => {
                     [key]: value,
                 },
             })),
-        clearSharedMenuData: (key?: string) =>
-            set(state => ({
-                sharedMenuData: key
-                    ? Object.fromEntries(
-                          Object.entries(state.sharedMenuData).filter(
-                              ([k]) => k !== key,
-                          ),
-                      )
-                    : {},
-            })),
     }))
 }

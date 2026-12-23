@@ -1,7 +1,7 @@
 import { isAdmin } from '@/core/services/auth'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { getImages, getImageById, createImage, updateImage } from './images'
-import { imageErrors } from './images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 
 vi.mock('@/core/services/auth', () => ({ isAdmin: vi.fn() }))
 

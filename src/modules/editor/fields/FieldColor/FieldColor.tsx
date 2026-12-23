@@ -34,13 +34,16 @@ export function FieldColor({
             <Popover placement="bottom">
                 <div className="flex flex-row gap-1 cursor-pointer">
                     <PopoverTrigger>
-                        <div
+                        <button
+                            type="button"
+                            aria-label={`Escolher: ${label}`}
                             data-testid="color-picker-trigger"
                             style={{ backgroundColor: value }}
                             className="flex-1 min-w-10 h-full aspect-square rounded-full hover:opacity-70 transition-all duration-200"
                         />
                     </PopoverTrigger>
                     <Input
+                        aria-label={label}
                         value={value}
                         size="md"
                         type="text"

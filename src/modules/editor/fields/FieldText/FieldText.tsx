@@ -25,6 +25,7 @@ export function FieldText({
                 className={`relative ${isOver ? 'ring-2 ring-blue-500' : ''}`}
             >
                 <Input
+                    aria-label={label}
                     {...props}
                     value={value ?? ''}
                     onValueChange={onValueChange}

@@ -1,1 +1,0 @@
-export { TypographyProperties } from './TypographyProperties'

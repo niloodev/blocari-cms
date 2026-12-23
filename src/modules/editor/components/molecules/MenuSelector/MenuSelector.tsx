@@ -30,6 +30,7 @@ export function MenuSelector() {
                                 isIconOnly
                                 size="sm"
                                 aria-label={item.title}
+                                aria-pressed={item.title === selectedMenu.title}
                             >
                                 {item.icon}
                             </Button>

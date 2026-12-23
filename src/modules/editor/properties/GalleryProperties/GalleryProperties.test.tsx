@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { GalleryProperties } from '.'
 import { createImage, updateImage } from '@/core/controllers/images'
-import { imageErrors } from '@/core/controllers/images/images.errors'
+import { imageErrors } from '@/core/models/images/images.errors'
 import { addToast } from '@/shared/libs/heroui'
 
 vi.mock('@/core/controllers/images', () => ({
