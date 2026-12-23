@@ -28,6 +28,9 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+    // Igual ao `revalidate` das páginas. O padrão é um ano, e com ele o navegador
+    // de quem já visitou mostra a versão antiga uma vez depois de publicar.
+    expireTime: 72000,
     output: 'standalone',
     poweredByHeader: false,
     compiler: {

@@ -80,6 +80,7 @@ No adapter ships with the repo. The mock in `src/modules/editor/hooks/useAdaptor
 - Next compares two clocks to expire the ISR cache. On a machine whose clock jumps, such as WSL after sleep, a production build can keep an old page after a save: restart the server. Development mode has no such cache.
 - A dynamic page hides static siblings: with `/products/<ID>`, the static `/products/new` is never reached.
 - An adapter that returns `null` gives a 404. One that throws gives an error, and ISR keeps serving the last good version: do not swallow source failures into `null`.
+- `expireTime` in `next.config.ts` must equal `revalidate` in `page.tsx`: a larger value makes browsers show the old page once after a save.
 - Changes in the adapter's source do not revalidate pages; they wait for the ISR window or a save.
 - An empty `TYPE` means `standalone`; an unknown one stops the server with an error. It is read once, at module load.
 - `core/tools/index.ts` and the page models import each other through `dynamicRoute`. Keep `typeSwitcher` as its first export.

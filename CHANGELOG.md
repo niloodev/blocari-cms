@@ -36,7 +36,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Coming back to a page no longer brings old nested blocks, which publishing would have saved over the new ones.
+- Returning visitors see a published change at once, not on the second visit.
+- Coming back to a page no longer brings old nested blocks, which publishing would have saved over the new ones. Delete `.next/cache` after updating, or an existing checkout keeps the old Puck code.
 - A slow save no longer changes the page or image opened in the meantime.
 - Database passwords with special characters work in the separate `MONGO_*` variables; an unknown `TYPE` stops the server with a clear error.
 - Keyboard focus is visible, and the editor's inputs and buttons have accessible names and states.

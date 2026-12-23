@@ -21,3 +21,4 @@ A stage closes when checks and build are green, reviewers approve the diff, docs
 |---|---|---|---|
 | 2026-12-22 | audit | security, quality and performance: fix before finishing | stages 2 to 7 |
 | 2026-12-22 | 2 to 4 | security and quality: fix before finishing; confirmed findings fixed in stage 5 | accepted points in `docs/SECURITY.md` |
+| 2026-12-22 | 5 to 7 | security, quality and performance over the whole repository: fix before finishing; confirmed findings fixed in the same stage | accepted points in `docs/SECURITY.md`, checks in `docs/VALIDATE.md` |

@@ -68,7 +68,7 @@ Concept: custom shell around Puck where the admin composes, publishes and switch
 | `index.js`, `index.mjs` | `registerZone` keeps the zone the loaded data already has, instead of Puck's global cache | switching pages: without it, old nested blocks come back and publishing saves them (`PuckWrapper.zones.test.tsx`) |
 | `resolve-all-data-*.d.ts` | exports `DropZoneProps`; adds `validator?` to `BaseField` | `fieldValidator`, field types |
 
-Puck ignores `validator`, our fields run it. `patches/` must be present when `npm install` runs, or types and colors silently revert to upstream.
+Puck ignores `validator`, our fields run it. `patches/` must be present when `npm install` runs, or types and colors silently revert to upstream. After changing a patch, delete `.next/cache`: webpack trusts the package version and keeps building the old code.
 
 ## Recipe
 

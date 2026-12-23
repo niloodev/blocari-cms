@@ -13,5 +13,5 @@ What the owner should check by hand. Newest first; tick or strike items, do not 
 - [ ] Edit text inside a Flex on page A, publish, open B, come back to A: the new text must be there.
 - [ ] Drag blocks with a real mouse, reorder them and undo (automated only with simulated events).
 - [ ] Close the tab with unpublished changes: the browser should warn.
-- [ ] Replace the file of a gallery image and pick it as the OG image of a page.
+- [ ] Replace the file of a gallery image (picking an OG image was checked in the browser).
 - [ ] Drag an adapter field onto one of two empty text fields: only that one changes (needs an adapter).
